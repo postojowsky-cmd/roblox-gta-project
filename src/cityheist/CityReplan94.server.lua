@@ -2,6 +2,10 @@
 local RS=game:GetService("RunService")
 if not RS:IsStudio() then return end
 local W=workspace
+if W:GetAttribute("CityHeistBaked132") == true then
+    print("[CityReplan94] Permanent baked map retained")
+    return
+end
 local SS=game:GetService("ServerStorage")
 if W:GetAttribute("CityReplan94Running") then return end
 print("[CityReplan94] REVISION 120: residential gardens, mesh foliage and street transitions")
