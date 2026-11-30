@@ -2095,62 +2095,117 @@ do
         end
     end
 end
--- Finish isolated street ends and blend the visible city edge into the foothills.
+-- Step 121: inspect real outward street ends, not internal grid intersections.
 do
-    local finish=Instance.new("Folder");finish.Name="StreetFinish120";finish.Parent=groups.CityHeistInfrastructure86
-    local connected,caps=0,0
-    local seen={}
+    local finish=Instance.new("Folder");finish.Name="StreetFinish121";finish.Parent=groups.CityHeistInfrastructure86
     local estate=W:FindFirstChild("CityOwnerEstate105")
     local driveway=estate and estate:FindFirstChild("MountainDriveway")
-    local driveParts=driveway and driveway:GetChildren() or {}
-    local function driveNear(r)
-        for _,p in ipairs(driveParts) do
-            if p:IsA("BasePart") and p.Name=="RoadDeck" then local l,h=bounds(p);if intersects(r,rect(l,h),2) then return true end end
+    local landscape=W:FindFirstChild("CityLandscape97")
+    local forest=landscape and landscape:FindFirstChild("MountainForest102")
+    local driveRects={}
+    if driveway then
+        for _,p in ipairs(driveway:GetChildren()) do
+            if p:IsA("BasePart") and p.Name=="RoadDeck" then local l,h=bounds(p);table.insert(driveRects,rect(l,h)) end
+        end
+    end
+    local function box(p,w,d)
+        return {x1=p.X-w/2,x2=p.X+w/2,z1=p.Z-d/2,z2=p.Z+d/2}
+    end
+    local function blocked(r)
+        if intersects(r,estateKeepout,4) then return "estate" end
+        for _,p in ipairs(prisonTerrainRects) do if intersects(r,p,4) then return "prison" end end
+        for _,p in ipairs(driveRects) do if intersects(r,p,4) then return "driveway" end end
+        local b=collision(staticIndex,r,2)
+        if b then return b.name or "static" end
+        if collision(reservedIndex,r,2,true) then return "reserved plot" end
+        if collision(accessIndex,r,2) then return "access" end
+        return nil
+    end
+    local function covered(p,seg)
+        local r=box(p,2,2)
+        for _,other in ipairs(roadRects) do
+            if other~=seg and intersects(r,other,0) then return true end
         end
         return false
     end
-    local function free(r)
-        return not collision(staticIndex,r,2) and not collision(reservedIndex,r,2) and not collision(accessIndex,r,2) and not driveNear(r)
+    local function grade(r,y)
+        local region=Region3.new(Vector3.new(r.x1-12,-12,r.z1-12),Vector3.new(r.x2+12,320,r.z2+12)):ExpandToGrid(4)
+        local mats,occ=terrain:ReadVoxels(region,4)
+        local origin=region.CFrame.Position-region.Size/2
+        for ix=1,#mats do for iz=1,#mats[ix][1] do
+            local x,z=origin.X+(ix-.5)*4,origin.Z+(iz-.5)*4
+            local dist=math.max(r.x1-x,0,x-r.x2,r.z1-z,0,z-r.z2)
+            if dist<=12 and not blocked(box(Vector3.new(x,y,z),4,4)) then
+                local old=-12
+                for iy=1,#mats[ix] do
+                    if occ[ix][iy][iz]>0 then old=origin.Y+(iy-1+occ[ix][iy][iz])*4 end
+                end
+                local t=math.clamp(dist/12,0,1);t=t*t*(3-2*t)
+                local top=(y-.8)*(1-t)+math.max(old,y-.8)*t
+                for iy=1,#mats[ix] do
+                    local wy=origin.Y+(iy-.5)*4
+                    local fill=math.clamp((top-wy)/4+.5,0,1)
+                    occ[ix][iy][iz]=fill
+                    mats[ix][iy][iz]=fill==0 and Enum.Material.Air or (dist<=2 and Enum.Material.Ground or Enum.Material.Grass)
+                end
+            end
+        end end
+        terrain:WriteVoxels(region,4,mats,occ)
     end
+    local asphalt=Color3.fromRGB(62,64,68)
+    local seen={}
+    local caps,links,skipped,examined=0,0,0,0
     for _,seg in ipairs(segments) do
         for _,sign in ipairs({-1,1}) do
             local axis=seg.horizontal and (sign==1 and seg.x2 or seg.x1) or (sign==1 and seg.z2 or seg.z1)
             local cross=seg.horizontal and (seg.z1+seg.z2)/2 or (seg.x1+seg.x2)/2
+            local edge=seg.horizontal and (sign==1 and maxX or minX) or (sign==1 and maxZ or minZ)
+            if math.abs(axis-edge)>35 then continue end
             local width=seg.horizontal and seg.z2-seg.z1 or seg.x2-seg.x1
-            local pos=seg.horizontal and Vector3.new(axis,seg.y,cross) or Vector3.new(cross,seg.y,axis)
+            if width<12 or width>60 then continue end
+            local p=seg.horizontal and Vector3.new(axis,seg.y,cross) or Vector3.new(cross,seg.y,axis)
             local dir=seg.horizontal and Vector3.new(sign,0,0) or Vector3.new(0,0,sign)
-            local key=math.floor(pos.X/5)..":"..math.floor(pos.Z/5)
+            local key=math.floor(p.X/8)..":"..math.floor(p.Z/8)
             if seen[key] then continue end;seen[key]=true
-            local function area(a,b,w)
-                local p,q=pos+dir*a,pos+dir*b
-                return seg.horizontal and {x1=math.min(p.X,q.X),x2=math.max(p.X,q.X),z1=cross-w/2,z2=cross+w/2}
-                    or {x1=cross-w/2,x2=cross+w/2,z1=math.min(p.Z,q.Z),z2=math.max(p.Z,q.Z)}
+            examined+=1
+            if covered(p+dir*4,seg) then skipped+=1;print("[District121] Existing junction:",p);continue end
+            local gap
+            for d=6,60,2 do if covered(p+dir*d,seg) then gap=d;break end end
+            local radius=math.max(19,width*.72)
+            local center=p+dir*(radius*.6)
+            local r=box(center,radius*2,radius*2)
+            local stemLength=radius*.6+6
+            local stemCenter=p+dir*(stemLength/2-3)
+            local stem=box(stemCenter,seg.horizontal and stemLength or width,seg.horizontal and width or stemLength)
+            local linkCenter=gap and p+dir*(gap/2) or nil
+            local link=gap and box(linkCenter,seg.horizontal and gap+4 or width,seg.horizontal and width or gap+4) or nil
+            local useLink=link and not blocked(link)
+            local reason=not useLink and (blocked(r) or blocked(stem))
+            if reason then skipped+=1;print("[District121] Protected end:",p,reason);continue end
+            local footprint=useLink and link or {x1=math.min(r.x1,stem.x1),x2=math.max(r.x2,stem.x2),z1=math.min(r.z1,stem.z1),z2=math.max(r.z2,stem.z2)}
+            grade(footprint,p.Y)
+            local function deck(n,rr)
+                part(finish,n,Vector3.new(rr.x2-rr.x1,.4,rr.z2-rr.z1),CFrame.new((rr.x1+rr.x2)/2,p.Y-.18,(rr.z1+rr.z2)/2),asphalt,Enum.Material.Asphalt,true)
             end
-            local ahead=area(0,3,width*.7)
-            if driveNear(ahead) then continue end
-            local nextGap
-            for _,other in ipairs(segments) do
-                if other==seg or math.abs(other.y-seg.y)>.5 then continue end
-                for gap=0,60,2 do
-                    if intersects(area(gap,gap+2,width*.65),other,0) then
-                        nextGap=math.min(nextGap or math.huge,gap);break
+            if useLink then deck("StreetLink121",link);links+=1
+            else
+                deck("TurnaroundApproach121",stem)
+                local cap=part(finish,"TurningCircle121",Vector3.new(.4,radius*2,radius*2),CFrame.new(center.X,p.Y-.18,center.Z)*CFrame.Angles(0,0,math.pi/2),asphalt,Enum.Material.Asphalt,true)
+                cap.Shape=Enum.PartType.Cylinder;caps+=1
+            end
+            if forest then
+                for _,tree in ipairs(forest:GetChildren()) do
+                    if tree:IsA("Model") then
+                        local v=tree:GetPivot().Position
+                        if intersects(box(v,8,8),footprint,2) then tree:Destroy() end
                     end
                 end
             end
-            if nextGap and nextGap<=2 then continue end
-            local function asphalt(r,n)
-                part(finish,n,Vector3.new(r.x2-r.x1,.35,r.z2-r.z1),CFrame.new((r.x1+r.x2)/2,seg.y-.16,(r.z1+r.z2)/2),Color3.fromRGB(62,64,68),Enum.Material.Asphalt,true)
-            end
-            if nextGap and free(area(0,nextGap+1,width)) then
-                asphalt(area(-1,nextGap+2,width),"StreetLink");connected+=1
-            else
-                local r=area(-width*.75,width*.55,width*1.5)
-                if free(r) then
-                    asphalt(r,"TurningHead");caps+=1
-                end
-            end
+            indexRect(roadIndex,footprint);reserve(footprint)
+            print("[District121] Finished:",p,useLink and "link" or "turnaround")
+            task.wait()
         end
     end
-    print("[District120] Street links:",connected,"turning heads:",caps)
+    print("[District121] Examined:",examined,"street links:",links,"turning circles:",caps,"skipped:",skipped)
 end
 print(string.format("[CityReplan94] DONE: %d buildings, %d central, %d parking lots, 1 fuel station, %d decorations, %d landscape chunks",total,centerCount,parkingCount,decor,chunks))
