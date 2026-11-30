@@ -13,14 +13,14 @@ local function effect(class, name, parent)
     return obj
 end
 
--- LightingStyle may require Studio edit permissions.
-local ok = pcall(function()
-    L.LightingStyle = Enum.LightingStyle.Realistic
-    L.PrioritizeLightingQuality = true
-end)
-if not ok then
-    warn("[Graphics139] Set LightingStyle Realistic in Studio properties")
-end
+-- LightingStyle and PrioritizeLightingQuality are configured in Studio.
+-- Prevent duplicate synced scripts from applying the preset twice per server.
+local lock = game:GetService("ServerScriptService")
+if lock:FindFirstChild("CityGraphics139RuntimeLock") then return end
+local marker = Instance.new("Folder")
+marker.Name = "CityGraphics139RuntimeLock"
+marker.Parent = lock
+
 L.Brightness = 2.5
 L.ClockTime = 15.75
 L.GlobalShadows = true
