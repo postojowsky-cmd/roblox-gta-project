@@ -2368,7 +2368,7 @@ do
             table.insert(leaves,{model=model,hinge=hinge,relative=hinge:ToObjectSpace(model:GetPivot()),side=side})
         end
         local control=fp("GateControl127",Vector3.new(.8,1.2,.8),half,3.8,1.2,iron,Enum.Material.Metal)
-        print("[District127] Gate posts:",A,B,"width:",half*2,"court depth:",depth)
+        print("[District128] Gate opens uphill; posts:",A,B,"width:",half*2,"court depth:",depth)
         local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Otworz brame";prompt.ObjectText="Prywatna posiadlosc";prompt.MaxActivationDistance=14;prompt.RequiresLineOfSight=false;prompt.Parent=control
         local players=game:GetService("Players")
         local function owner(p)
@@ -2385,7 +2385,7 @@ do
             if busy or not owner(p) then return end
             if opened then
                 local params=OverlapParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={court}
-                for _,q in ipairs(W:GetPartBoundsInBox(cf*CFrame.new(0,4,half/2),Vector3.new(half*2+2,9,half+3),params)) do
+                for _,q in ipairs(W:GetPartBoundsInBox(cf*CFrame.new(0,4,-half/2),Vector3.new(half*2+2,9,half+3),params)) do
                     if not q.Anchored or (q.Parent and q.Parent:FindFirstChildOfClass("Humanoid")) then return end
                 end
             end
@@ -2393,7 +2393,7 @@ do
             for i=1,40 do
                 local t=i/40;t=t*t*(3-2*t)
                 local angle=(opened and 1-t or t)*math.pi/2
-                for _,v in ipairs(leaves) do v.model:PivotTo(v.hinge*CFrame.Angles(0,v.side*angle,0)*v.relative) end
+                for _,v in ipairs(leaves) do v.model:PivotTo(v.hinge*CFrame.Angles(0,-v.side*angle,0)*v.relative) end
                 task.wait(.035)
             end
             opened=not opened;busy=false;prompt.ActionText=opened and "Zamknij brame" or "Otworz brame";prompt.Enabled=true
