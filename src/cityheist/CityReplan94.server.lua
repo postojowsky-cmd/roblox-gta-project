@@ -2314,8 +2314,8 @@ do
         local uphill=Vector3.new(right.Z,0,-right.X)
         local cf=CFrame.fromMatrix(midpoint,right,Vector3.yAxis,-uphill)
         local half=(B-A).Magnitude/2
-        local gateCenter,gateZ=0,0
         local depth=32
+        local gateZ=depth
         local court=Instance.new("Folder");court.Name="EstateForecourt127";court.Parent=finish
         local iron=Color3.fromRGB(36,39,39)
         local stone=Color3.fromRGB(147,145,137)
@@ -2349,15 +2349,47 @@ do
         for _,side in ipairs({-1,1}) do
             for _,y in ipairs({1,7.5}) do fp("FenceRail127",Vector3.new(.45,.4,depth),side*half,y,depth/2,iron,Enum.Material.Metal) end
             for z=1,depth-1,.95 do fp("FenceBar127",Vector3.new(.25,8,.25),side*half,4,z,iron,Enum.Material.Metal) end
-            fp("FencePost127",Vector3.new(1.5,9,1.5),side*half,4.5,depth,stone,Enum.Material.Concrete)
-            fp("GatePost127",Vector3.new(1.6,9,1.6),side*half,4.5,0,stone,Enum.Material.Concrete)
+            fp("GatePost129",Vector3.new(1.6,9,1.6),side*half,4.5,gateZ,stone,Enum.Material.Concrete)
+            fp("FencePost129",Vector3.new(1.5,9,1.5),side*half,4.5,0,stone,Enum.Material.Concrete)
             fenceCount+=1
+        end
+        -- Fixed rear fence replaces the old gate, but never blocks the road.
+        -- Intersect the actual driveway deck footprints with the rear fence line.
+        local gapLo,gapHi=math.huge,-math.huge
+        for _,deck in ipairs(W:GetDescendants()) do
+            if deck:IsA("BasePart") and deck.Name=="RoadDeck" then
+                local corners={}
+                for _,v in ipairs({{-1,-1},{1,-1},{1,1},{-1,1}}) do
+                    local p=deck.CFrame:PointToWorldSpace(Vector3.new(v[1]*deck.Size.X/2,0,v[2]*deck.Size.Z/2))
+                    table.insert(corners,cf:PointToObjectSpace(p))
+                end
+                for i=1,4 do
+                    local p,q=corners[i],corners[i%4+1]
+                    if p.Z*q.Z<=0 and math.abs(q.Z-p.Z)>.0001 then
+                        local x=p.X+(q.X-p.X)*(-p.Z)/(q.Z-p.Z)
+                        gapLo=math.min(gapLo,x-2);gapHi=math.max(gapHi,x+2)
+                    end
+                end
+            end
+        end
+        local function rearFence(lo,hi)
+            if hi-lo<1 then return end
+            for _,y in ipairs({1,7.5}) do fp("RearRail129",Vector3.new(hi-lo,.4,.45),(lo+hi)/2,y,0,iron,Enum.Material.Metal) end
+            for x=lo+.4,hi-.3,.95 do fp("RearBar129",Vector3.new(.25,8,.25),x,4,0,iron,Enum.Material.Metal) end
+            fenceCount+=1
+        end
+        if gapLo<gapHi then
+            rearFence(-half,math.clamp(gapLo,-half,half))
+            rearFence(math.clamp(gapHi,-half,half),half)
+        else
+            -- Do not risk blocking the villa if no deck intersection is detected.
+            warn("[District129] No driveway intersection; rear fence omitted")
         end
         local leaves={}
         local length=half-.95
         for _,side in ipairs({-1,1}) do
             local model=Instance.new("Model");model.Name="OwnerGateLeaf127";model.Parent=court
-            local hinge=cf*CFrame.new(side*(half-.8),0,0)
+            local hinge=cf*CFrame.new(side*(half-.8),0,gateZ)
             local function bar(n,size,x,y)
                 return part(model,n,size,hinge*CFrame.new(-side*x,y,0),iron,Enum.Material.Metal,true)
             end
@@ -2367,8 +2399,8 @@ do
             for x=.25,length-.15,.8 do bar("GateBar",Vector3.new(.25,7.4,.25),x,4) end
             table.insert(leaves,{model=model,hinge=hinge,relative=hinge:ToObjectSpace(model:GetPivot()),side=side})
         end
-        local control=fp("GateControl127",Vector3.new(.8,1.2,.8),half,3.8,1.2,iron,Enum.Material.Metal)
-        print("[District128] Gate opens uphill; posts:",A,B,"width:",half*2,"court depth:",depth)
+        local control=fp("GateControl127",Vector3.new(.8,1.2,.8),half,3.8,gateZ+1.2,iron,Enum.Material.Metal)
+        print("[District129] City-side gate posts:",cf:PointToWorldSpace(Vector3.new(-half,0,gateZ)),cf:PointToWorldSpace(Vector3.new(half,0,gateZ)),"rear driveway gap:",gapLo,gapHi)
         local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Otworz brame";prompt.ObjectText="Prywatna posiadlosc";prompt.MaxActivationDistance=14;prompt.RequiresLineOfSight=false;prompt.Parent=control
         local players=game:GetService("Players")
         local function owner(p)
@@ -2385,7 +2417,7 @@ do
             if busy or not owner(p) then return end
             if opened then
                 local params=OverlapParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={court}
-                for _,q in ipairs(W:GetPartBoundsInBox(cf*CFrame.new(0,4,-half/2),Vector3.new(half*2+2,9,half+3),params)) do
+                for _,q in ipairs(W:GetPartBoundsInBox(cf*CFrame.new(0,4,gateZ-half/2),Vector3.new(half*2+2,9,half+3),params)) do
                     if not q.Anchored or (q.Parent and q.Parent:FindFirstChildOfClass("Humanoid")) then return end
                 end
             end
