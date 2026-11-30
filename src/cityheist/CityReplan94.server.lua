@@ -2302,31 +2302,37 @@ do
         return part(finish,name,Vector3.new(rr.x2-rr.x1,h,rr.z2-rr.z1),CFrame.new((rr.x1+rr.x2)/2,y-h/2,(rr.z1+rr.z2)/2),c,mat,true)
     end
     local plazaRect
+    local fenceCount=0
     if apron then
-        local start=entry:GetAttribute("StreetStart124")
-        local rear=entry:GetAttribute("CourtRear124")
-        local p0=Vector3.new(start.X-6,streetY+.12,start.Z)
-        local cf=CFrame.lookAt(p0+Vector3.new(12,0,0),p0+Vector3.new(24,0,0))
-        local p=cf.Position
+        -- Measured by the player in Studio, step 127. Use X/Z only:
+        -- the first click hit the top of an existing fence.
         local top=streetY+.12
-        -- A rectangular paved arrival court with an open central vehicle lane.
-        -- Build side bays only where they do not overlap protected plots.
-        local court=Instance.new("Folder");court.Name="EstateForecourt122";court.Parent=finish
-        local function localPart(n,size,offset,color,material)
-            return part(court,n,size,CFrame.new(p.X,top,p.Z)*cf.Rotation*CFrame.new(offset),color,material,true)
+        local A=Vector3.new(769.430725,top,577.119324)
+        local B=Vector3.new(773.776123,top,625.207031)
+        local midpoint=(A+B)/2
+        local right=(B-A).Unit
+        local uphill=Vector3.new(right.Z,0,-right.X)
+        local cf=CFrame.fromMatrix(midpoint,right,Vector3.yAxis,-uphill)
+        local half=(B-A).Magnitude/2
+        local gateCenter,gateZ=0,0
+        local depth=32
+        local court=Instance.new("Folder");court.Name="EstateForecourt127";court.Parent=finish
+        local iron=Color3.fromRGB(36,39,39)
+        local stone=Color3.fromRGB(147,145,137)
+        local function fp(n,size,x,y,z,c,mat)
+            return part(court,n,size,cf*CFrame.new(x,y,z),c,mat,true)
         end
-        -- One continuous asphalt surface, without separate parking bays or markings.
-        local center=localPart("ArrivalAsphalt126",Vector3.new(46,.6,30),Vector3.new(0,-.18,0),asphalt,Enum.Material.Asphalt)
-        local l,h=bounds(center);plazaRect=rect(l,h)
-        -- Grass decoration can extend above the voxel surface. Remove grass
-        -- material under the entire arrival court and trim the approach.
+        local surface=fp("ArrivalAsphalt127",Vector3.new(half*2+1,.6,depth+2),0,-.3,depth/2-1,asphalt,Enum.Material.Asphalt)
+        local l,h=bounds(surface);plazaRect=rect(l,h)
+        -- Clear terrain grass on the paved court and immediately adjoining road.
         local rr=plazaRect
-        local region=Region3.new(Vector3.new(rr.x1-5,streetY-12,rr.z1-5),Vector3.new(rr.x2+5,streetY+24,rr.z2+5)):ExpandToGrid(4)
+        local region=Region3.new(Vector3.new(rr.x1-12,streetY-12,rr.z1-8),Vector3.new(rr.x2+12,streetY+24,rr.z2+8)):ExpandToGrid(4)
         local m,o=terrain:ReadVoxels(region,4)
         local origin=region.CFrame.Position-region.Size/2
         for ix=1,#m do for iz=1,#m[ix][1] do
             local x,z=origin.X+(ix-.5)*4,origin.Z+(iz-.5)*4
-            if x>=rr.x1-2 and x<=rr.x2+2 and z>=rr.z1-2 and z<=rr.z2+2 then
+            local q=cf:PointToObjectSpace(Vector3.new(x,top,z))
+            if math.abs(q.X)<=half+3 and q.Z>=-5 and q.Z<=depth+8 then
                 for iy=1,#m[ix] do
                     local wy=origin.Y+(iy-.5)*4
                     o[ix][iy][iz]=math.min(o[ix][iy][iz],math.clamp((streetY-3-wy)/4+.5,0,1))
@@ -2335,62 +2341,34 @@ do
             end
         end end
         terrain:WriteVoxels(region,4,m,o)
-    end
-    -- Step 123: fenced arrival court, owner-controlled gate at the city side.
-    local fenceCount=0
-    if apron and plazaRect then
-        local court=finish:FindFirstChild("EstateForecourt122")
-        local start=entry:GetAttribute("StreetStart124")
-        local rear=entry:GetAttribute("CourtRear124")
-        local rearRight=entry:GetAttribute("CourtRearRight124")
-        local front=Vector3.new(start.X-6,streetY+.12,start.Z)
-        local cf=CFrame.lookAt(front+Vector3.new(12,0,0),front+Vector3.new(24,0,0))
-        local iron=Color3.fromRGB(36,39,39)
-        local stone=Color3.fromRGB(147,145,137)
-        local function fp(n,size,x,y,z,c,mat)
-            return part(court,n,size,cf*CFrame.new(x,y,z),c,mat,true)
-        end
-        local half=23
-        local gateHalf=10
-        local rearLocal=cf:PointToObjectSpace(rear)
-        local gateCenter=rearLocal.X>=0 and 11 or -11
-        local gateZ=15
-        -- Retain the old entrance hedges, remove the redundant decorative gate.
         for _,p in ipairs(entry:GetChildren()) do
             if p.Name=="GatePillar" or p.Name=="PillarCap" or p.Name=="Lantern" or p.Name=="GateRail" or p.Name=="GateBar" or p.Name=="EstateSign" then p:Destroy() end
         end
-        local function fence(ax,az,bx,bz)
-            local a,b=Vector3.new(ax,0,az),Vector3.new(bx,0,bz)
-            local len=(b-a).Magnitude
-            if len<.5 then return end
-            local frame=cf*CFrame.lookAt((a+b)/2,b)
-            for _,y in ipairs({1,7.5}) do part(court,"FenceRail123",Vector3.new(.45,.4,len),frame*CFrame.new(0,y,0),iron,Enum.Material.Metal,true) end
-            for z=-len/2+.5,len/2,.95 do part(court,"FenceBar123",Vector3.new(.25,8,.25),frame*CFrame.new(0,4,z),iron,Enum.Material.Metal,true) end
+        -- Only two outer side fences, on the city side of the measured gate.
+        -- No fixed crossbars, no uphill connectors, no duplicate gate.
+        for _,side in ipairs({-1,1}) do
+            for _,y in ipairs({1,7.5}) do fp("FenceRail127",Vector3.new(.45,.4,depth),side*half,y,depth/2,iron,Enum.Material.Metal) end
+            for z=1,depth-1,.95 do fp("FenceBar127",Vector3.new(.25,8,.25),side*half,4,z,iron,Enum.Material.Metal) end
+            fp("FencePost127",Vector3.new(1.5,9,1.5),side*half,4.5,depth,stone,Enum.Material.Concrete)
+            fp("GatePost127",Vector3.new(1.6,9,1.6),side*half,4.5,0,stone,Enum.Material.Concrete)
             fenceCount+=1
         end
-        -- Keep only the outer court sides. No transverse or diagonal fence
-        -- at the uphill opening: the existing hedges remain untouched.
-        for _,side in ipairs({-1,1}) do
-            fence(side*half,gateZ,side*half,-15)
-            fence(side*half,gateZ,gateCenter+side*gateHalf,gateZ)
-            fp("FencePost126",Vector3.new(1.5,9,1.5),side*half,4.5,-15,stone,Enum.Material.Concrete)
-            fp("FencePost126",Vector3.new(1.5,9,1.5),side*half,4.5,gateZ,stone,Enum.Material.Concrete)
-            fp("GatePost123",Vector3.new(1.6,9,1.6),gateCenter+side*gateHalf,4.5,gateZ,stone,Enum.Material.Concrete)
-        end
         local leaves={}
+        local length=half-.95
         for _,side in ipairs({-1,1}) do
-            local model=Instance.new("Model");model.Name="OwnerGateLeaf123";model.Parent=court
-            local hinge=cf*CFrame.new(gateCenter+side*9.8,0,gateZ)
+            local model=Instance.new("Model");model.Name="OwnerGateLeaf127";model.Parent=court
+            local hinge=cf*CFrame.new(side*(half-.8),0,0)
             local function bar(n,size,x,y)
                 return part(model,n,size,hinge*CFrame.new(-side*x,y,0),iron,Enum.Material.Metal,true)
             end
-            local root=bar("GateBottom",Vector3.new(9.7,.4,.5),4.85,.8)
+            local root=bar("GateBottom",Vector3.new(length,.4,.5),length/2,.8)
             model.PrimaryPart=root
-            bar("GateTop",Vector3.new(9.7,.4,.5),4.85,7.5)
-            for x=.25,9.5,.8 do bar("GateBar",Vector3.new(.25,7.4,.25),x,4) end
+            bar("GateTop",Vector3.new(length,.4,.5),length/2,7.5)
+            for x=.25,length-.15,.8 do bar("GateBar",Vector3.new(.25,7.4,.25),x,4) end
             table.insert(leaves,{model=model,hinge=hinge,relative=hinge:ToObjectSpace(model:GetPivot()),side=side})
         end
-        local control=fp("GateControl123",Vector3.new(.8,1.2,.8),gateCenter+gateHalf,3.8,gateZ+1.2,iron,Enum.Material.Metal)
+        local control=fp("GateControl127",Vector3.new(.8,1.2,.8),half,3.8,1.2,iron,Enum.Material.Metal)
+        print("[District127] Gate posts:",A,B,"width:",half*2,"court depth:",depth)
         local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Otworz brame";prompt.ObjectText="Prywatna posiadlosc";prompt.MaxActivationDistance=14;prompt.RequiresLineOfSight=false;prompt.Parent=control
         local players=game:GetService("Players")
         local function owner(p)
@@ -2407,7 +2385,7 @@ do
             if busy or not owner(p) then return end
             if opened then
                 local params=OverlapParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={court}
-                for _,q in ipairs(W:GetPartBoundsInBox(cf*CFrame.new(gateCenter,4,gateZ-4),Vector3.new(24,9,24),params)) do
+                for _,q in ipairs(W:GetPartBoundsInBox(cf*CFrame.new(0,4,half/2),Vector3.new(half*2+2,9,half+3),params)) do
                     if not q.Anchored or (q.Parent and q.Parent:FindFirstChildOfClass("Humanoid")) then return end
                 end
             end
@@ -2480,7 +2458,7 @@ do
         end
         task.wait()
     end
-    print("[District126] Pavement runs:",walks,"grass verges:",lawns,"lawn tiles:",infill,"fence sections:",fenceCount,"parking bays:",parking)
+    print("[District127] Pavement runs:",walks,"grass verges:",lawns,"lawn tiles:",infill,"fence sections:",fenceCount,"parking bays:",parking)
 
 end
 print(string.format("[CityReplan94] DONE: %d buildings, %d central, %d parking lots, 1 fuel station, %d decorations, %d landscape chunks",total,centerCount,parkingCount,decor,chunks))
