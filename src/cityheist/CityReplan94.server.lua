@@ -1946,7 +1946,7 @@ do
                 local visualCount,colliders=0,0
                 local function hedgePoint(distance,side)
                     local cf=atDistance(distance)
-                    local p=(cf*CFrame.new(side*15,0,0)).Position
+                    local p=(cf*CFrame.new(side*17,0,0)).Position
                     local hit=W:Raycast(p+Vector3.new(0,20,0),Vector3.new(0,-45,0),terrainRay)
                     return Vector3.new(p.X,hit and hit.Position.Y or p.Y-3,p.Z)
                 end
@@ -1958,13 +1958,13 @@ do
                         local flat=Vector3.new(q.X-p.X,0,q.Z-p.Z)
                         if flat.Magnitude<.05 then continue end
                         local cf=CFrame.lookAt(mid,mid+flat)
-                        local wall=part(hedgeFolder,"HedgeCollision124",Vector3.new(4.5,10+math.abs(q.Y-p.Y),flat.Magnitude+.8),cf*CFrame.new(0,5,0),Color3.fromRGB(46,83,34),Enum.Material.Grass,true)
+                        local wall=part(hedgeFolder,"HedgeCollision124",Vector3.new(5,15+math.abs(q.Y-p.Y),flat.Magnitude+.8),cf*CFrame.new(0,7.5,0),Color3.fromRGB(46,83,34),Enum.Material.Grass,true)
                         wall.Transparency=1;wall.CanTouch=false
                         colliders+=1
                         if #shrubPool>0 then
                             local model=shrubPool[(visualCount%#shrubPool)+1]:Clone()
                             local l,h=bounds(model)
-                            model:ScaleTo(model:GetScale()*10/math.max(h.Y-l.Y,.1))
+                            model:ScaleTo(model:GetScale()*15/math.max(h.Y-l.Y,.1))
                             model:PivotTo(cf.Rotation)
                             l,h=bounds(model)
                             model:PivotTo(model:GetPivot()+Vector3.new(mid.X-(l.X+h.X)/2,mid.Y-l.Y,mid.Z-(l.Z+h.Z)/2))
@@ -1976,7 +1976,7 @@ do
                         visualCount+=1
                     end
                 end
-                print("[District124] Hedge length:",routeLength-32,"visuals:",visualCount,"colliders:",colliders)
+                print("[District125] Hedge length:",routeLength-32,"visuals:",visualCount,"colliders:",colliders)
                 -- Small estate nameplate on the outside of the gate.
                 local sign=part(entry,"EstateSign",Vector3.new(2.8,1.4,.18),gateCF*CFrame.new(12,5,1.59),iron,Enum.Material.Metal,false)
                 local gui=Instance.new("SurfaceGui");gui.Face=Enum.NormalId.Back;gui.SizingMode=Enum.SurfaceGuiSizingMode.PixelsPerStud;gui.PixelsPerStud=50;gui.Parent=sign
@@ -2381,8 +2381,12 @@ do
             fenceCount+=1
         end
         for _,side in ipairs({-1,1}) do
-            local back=cf:PointToObjectSpace(rear+rearRight*side*15)
-            fence(side*half,12,back.X,back.Z)
+            local back=cf:PointToObjectSpace(rear+rearRight*side*17)
+            -- Follow the outside edge of the parking bay before turning toward the hedge.
+            local cornerZ=-12
+            fence(side*half,12,side*half,cornerZ)
+            fence(side*half,cornerZ,back.X,back.Z)
+            fp("FencePost125",Vector3.new(1.5,9,1.5),side*half,4.5,cornerZ,stone,Enum.Material.Concrete)
             fence(side*half,12,side*gateHalf,12)
             fp("FencePost123",Vector3.new(1.5,9,1.5),side*half,4.5,12,stone,Enum.Material.Concrete)
             fp("FencePost123",Vector3.new(1.5,9,1.5),back.X,4.5,back.Z,stone,Enum.Material.Concrete)
@@ -2491,7 +2495,7 @@ do
         end
         task.wait()
     end
-    print("[District124] Pavement runs:",walks,"grass verges:",lawns,"lawn tiles:",infill,"fence sections:",fenceCount,"parking bays:",parking)
+    print("[District125] Pavement runs:",walks,"grass verges:",lawns,"lawn tiles:",infill,"fence sections:",fenceCount,"parking bays:",parking)
 
 end
 print(string.format("[CityReplan94] DONE: %d buildings, %d central, %d parking lots, 1 fuel station, %d decorations, %d landscape chunks",total,centerCount,parkingCount,decor,chunks))
