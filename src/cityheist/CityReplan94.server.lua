@@ -2222,4 +2222,140 @@ do
     end
     print("[District121B] Perimeter strips:",strips,"terrain chunks:",changedChunks,"road columns:",roadColumns,"blend columns:",blendColumns,"driveway columns:",driveColumns)
 end
+-- Step 122: red perimeter pavement, green verges and a formal estate forecourt.
+do
+    local finish=Instance.new("Folder");finish.Name="District122";finish.Parent=groups.CityHeistInfrastructure86
+    local estate=W:FindFirstChild("CityOwnerEstate105")
+    local driveway=estate and estate:FindFirstChild("MountainDriveway")
+    local entry=estate and estate:FindFirstChild("EstateEntrance119")
+    local apron=entry and entry:FindFirstChild("StreetApron120")
+    local decks={}
+    if driveway then
+        for _,p in ipairs(driveway:GetChildren()) do
+            if p:IsA("BasePart") and p.Name=="RoadDeck" then local l,h=bounds(p);table.insert(decks,rect(l,h)) end
+        end
+    end
+    local function blocked(rr,checkRoad)
+        if intersects(rr,estateKeepout,2) then return true end
+        for _,p in ipairs(prisonTerrainRects) do if intersects(rr,p,2) then return true end end
+        for _,p in ipairs(decks) do if intersects(rr,p,3) then return true end end
+        return collision(staticIndex,rr,1) or collision(reservedIndex,rr,1,true) or collision(accessIndex,rr,1) or (checkRoad and collision(roadIndex,rr,1))
+    end
+    local red=Color3.fromRGB(151,65,56)
+    local grass=Color3.fromRGB(83,112,62)
+    local curb=Color3.fromRGB(177,175,168)
+    local asphalt=Color3.fromRGB(65,67,70)
+    local walks,lawns,parking=0,0,0
+    local groundProbe=RaycastParams.new()
+    groundProbe.FilterType=Enum.RaycastFilterType.Include
+    local landscape=W:FindFirstChild("CityLandscape97")
+    local foundation=landscape and landscape:FindFirstChild("ContinuousCityFoundation")
+    local surfaces={ground,terrain}
+    if foundation then table.insert(surfaces,foundation) end
+    for _,p in ipairs(roadSurfaces) do table.insert(surfaces,p) end
+    groundProbe.FilterDescendantsInstances=surfaces
+    local function level(rr)
+        local y=-math.huge
+        for _,x in ipairs({rr.x1+.1,(rr.x1+rr.x2)/2,rr.x2-.1}) do
+            for _,z in ipairs({rr.z1+.1,(rr.z1+rr.z2)/2,rr.z2-.1}) do
+                local hit=W:Raycast(Vector3.new(x,streetY+15,z),Vector3.new(0,-25,0),groundProbe)
+                if not hit or hit.Normal.Y<.85 or math.abs(hit.Position.Y-streetY)>1.5 then return nil end
+                y=math.max(y,hit.Position.Y)
+            end
+        end
+        return y
+    end
+    local function slab(name,rr,y,h,c,mat)
+        return part(finish,name,Vector3.new(rr.x2-rr.x1,h,rr.z2-rr.z1),CFrame.new((rr.x1+rr.x2)/2,y-h/2,(rr.z1+rr.z2)/2),c,mat,true)
+    end
+    local plazaRect
+    if apron then
+        local cf=apron.CFrame*CFrame.new(0,0,2)
+        local p=cf.Position
+        local top=streetY+.12
+        -- A rectangular paved arrival court with an open central vehicle lane.
+        -- Build side bays only where they do not overlap protected plots.
+        local court=Instance.new("Folder");court.Name="EstateForecourt122";court.Parent=finish
+        local function localPart(n,size,offset,color,material)
+            return part(court,n,size,CFrame.new(p.X,top,p.Z)*cf.Rotation*CFrame.new(offset),color,material,true)
+        end
+        local center=localPart("ArrivalLane",Vector3.new(22,.45,24),Vector3.new(0,-.225,0),asphalt,Enum.Material.Asphalt)
+        local l,h=bounds(center);plazaRect=rect(l,h)
+        for _,side in ipairs({-1,1}) do
+            local wingCF=CFrame.new(p.X,top,p.Z)*cf.Rotation*CFrame.new(side*17,0,0)
+            local corners={}
+            for _,xx in ipairs({-6,6}) do for _,zz in ipairs({-12,12}) do table.insert(corners,wingCF:PointToWorldSpace(Vector3.new(xx,0,zz))) end end
+            local rr={x1=math.huge,x2=-math.huge,z1=math.huge,z2=-math.huge}
+            for _,v in ipairs(corners) do rr.x1=math.min(rr.x1,v.X);rr.x2=math.max(rr.x2,v.X);rr.z1=math.min(rr.z1,v.Z);rr.z2=math.max(rr.z2,v.Z) end
+            if not collision(staticIndex,rr,1) and not collision(reservedIndex,rr,1,true) and not collision(accessIndex,rr,1) then
+                localPart("ParkingBay",Vector3.new(12,.45,24),Vector3.new(side*17,-.225,0),asphalt,Enum.Material.Asphalt)
+                localPart("OuterCurb",Vector3.new(.8,.5,24),Vector3.new(side*23,.25,0),curb,Enum.Material.Concrete)
+                for _,z in ipairs({-8,0,8}) do
+                    localPart("BayMark",Vector3.new(10,.035,.16),Vector3.new(side*17,.025,z),Color3.fromRGB(235,233,221),Enum.Material.SmoothPlastic)
+                end
+                plazaRect={x1=math.min(plazaRect.x1,rr.x1),x2=math.max(plazaRect.x2,rr.x2),z1=math.min(plazaRect.z1,rr.z1),z2=math.max(plazaRect.z2,rr.z2)}
+                parking+=1
+            end
+        end
+        -- Grass decoration can extend above the voxel surface. Remove grass
+        -- material under the entire arrival court and trim the approach.
+        local rr=plazaRect
+        local region=Region3.new(Vector3.new(rr.x1-5,streetY-12,rr.z1-5),Vector3.new(rr.x2+5,streetY+24,rr.z2+5)):ExpandToGrid(4)
+        local m,o=terrain:ReadVoxels(region,4)
+        local origin=region.CFrame.Position-region.Size/2
+        for ix=1,#m do for iz=1,#m[ix][1] do
+            local x,z=origin.X+(ix-.5)*4,origin.Z+(iz-.5)*4
+            if x>=rr.x1-2 and x<=rr.x2+2 and z>=rr.z1-2 and z<=rr.z2+2 then
+                for iy=1,#m[ix] do
+                    local wy=origin.Y+(iy-.5)*4
+                    o[ix][iy][iz]=math.min(o[ix][iy][iz],math.clamp((streetY-3-wy)/4+.5,0,1))
+                    m[ix][iy][iz]=o[ix][iy][iz]>0 and Enum.Material.Ground or Enum.Material.Air
+                end
+            end
+        end end
+        terrain:WriteVoxels(region,4,m,o)
+    end
+    -- Use the real outer road edge, leaving crossings and driveways open.
+    for _,s in ipairs(ring) do
+        local horizontal=s.horizontal
+        local cross=horizontal and (s.z1+s.z2)/2 or (s.x1+s.x2)/2
+        local sign=cross>(horizontal and (minZ+maxZ)/2 or (minX+maxX)/2) and 1 or -1
+        local edge=(horizontal and (sign==1 and maxZ or minZ) or (sign==1 and maxX or minX))+sign*2
+        local a,b=horizontal and s.x1 or s.z1,horizontal and s.x2 or s.z2
+        local function strip(u,v,d1,d2)
+            local lo,hi=math.min(edge+sign*d1,edge+sign*d2),math.max(edge+sign*d1,edge+sign*d2)
+            return horizontal and {x1=u,x2=v,z1=lo,z2=hi} or {x1=lo,x2=hi,z1=u,z2=v}
+        end
+        local function runs(d1,d2,name,color,mat,isWalk)
+            local first,last,top
+            local function flush()
+                if first then
+                    slab(name,strip(first,last,d1,d2),top,.42,color,mat)
+                    if isWalk then
+                        slab("PavementCurb",strip(first,last,d1,d1+.65),top+.09,.48,curb,Enum.Material.Concrete)
+                        walks+=1
+                    else lawns+=1 end
+                end
+                first,last,top=nil,nil,nil
+            end
+            for u=a,b-.01,4 do
+                local v=math.min(u+4,b)
+                local rr=strip(u,v,d1,d2)
+                local y
+                if not blocked(rr,true) and not (plazaRect and intersects(rr,plazaRect,3)) then y=level(rr) end
+                if y then
+                    local t=math.max(streetY+.24,y+.12)
+                    if top and math.abs(top-t)>.15 then flush() end
+                    first=first or u;last=v;top=top or t
+                else flush() end
+            end
+            flush()
+        end
+        runs(.4,7.4,"RedBrickSidewalk",red,Enum.Material.Brick,true)
+        runs(7.6,18,"GrassVerge",grass,Enum.Material.Grass,false)
+        runs(18,30,"GrassVergeOuter",grass,Enum.Material.Grass,false)
+        task.wait()
+    end
+    print("[District122] Red sidewalk runs:",walks,"grass verges:",lawns,"parking bays:",parking,"forecourt:",plazaRect~=nil)
+end
 print(string.format("[CityReplan94] DONE: %d buildings, %d central, %d parking lots, 1 fuel station, %d decorations, %d landscape chunks",total,centerCount,parkingCount,decor,chunks))
