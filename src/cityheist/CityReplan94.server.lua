@@ -2345,20 +2345,25 @@ do
         for _,p in ipairs(entry:GetChildren()) do
             if p.Name=="GatePillar" or p.Name=="PillarCap" or p.Name=="Lantern" or p.Name=="GateRail" or p.Name=="GateBar" or p.Name=="EstateSign" then p:Destroy() end
         end
-        -- Only two outer side fences, on the city side of the measured gate.
-        -- No fixed crossbars, no uphill connectors, no duplicate gate.
+        -- Step 131: the driveway crosses the positive-X SIDE of the court,
+        -- not its local Z=0 edge. Leave that entire side open.
         for _,side in ipairs({-1,1}) do
-            for _,y in ipairs({1,7.5}) do fp("FenceRail127",Vector3.new(.45,.4,depth),side*half,y,depth/2,iron,Enum.Material.Metal) end
-            for z=1,depth-1,.95 do fp("FenceBar127",Vector3.new(.25,8,.25),side*half,4,z,iron,Enum.Material.Metal) end
+            if side==-1 then
+                for _,y in ipairs({1,7.5}) do fp("FenceRail127",Vector3.new(.45,.4,depth),side*half,y,depth/2,iron,Enum.Material.Metal) end
+                for z=1,depth-1,.95 do fp("FenceBar127",Vector3.new(.25,8,.25),side*half,4,z,iron,Enum.Material.Metal) end
+                fenceCount+=1
+            end
             fp("FenceCorner130",Vector3.new(1.5,9,1.5),side*half,4.5,gateZ,stone,Enum.Material.Concrete)
             fp("GatePost130",Vector3.new(1.6,9,1.6),side*gateHalf,4.5,gateZ,stone,Enum.Material.Concrete)
             local wing=half-gateHalf
             for _,y in ipairs({1,7.5}) do fp("FrontWingRail130",Vector3.new(wing,.4,.45),side*(half+gateHalf)/2,y,gateZ,iron,Enum.Material.Metal) end
             for x=gateHalf+1,half-1,.95 do fp("FrontWingBar130",Vector3.new(.25,8,.25),side*x,4,gateZ,iron,Enum.Material.Metal) end
             fp("FencePost129",Vector3.new(1.5,9,1.5),side*half,4.5,0,stone,Enum.Material.Concrete)
-            fenceCount+=1
         end
-        -- Entire villa-facing edge stays open: no transverse fence or gate.
+        -- Restore the incorrectly removed edge at local Z=0.
+        for _,y in ipairs({1,7.5}) do fp("RestoredRail131",Vector3.new(half*2,.4,.45),0,y,0,iron,Enum.Material.Metal) end
+        for x=-half+.8,half-.8,.95 do fp("RestoredBar131",Vector3.new(.25,8,.25),x,4,0,iron,Enum.Material.Metal) end
+        fenceCount+=1
         local leaves={}
         local length=gateHalf-.95
         for _,side in ipairs({-1,1}) do
@@ -2374,7 +2379,7 @@ do
             table.insert(leaves,{model=model,hinge=hinge,relative=hinge:ToObjectSpace(model:GetPivot()),side=side})
         end
         local control=fp("GateControl127",Vector3.new(.8,1.2,.8),gateHalf,3.8,gateZ+1.2,iron,Enum.Material.Metal)
-        print("[District130] Gate width:",gateHalf*2,"leaf length:",length,"rear fence: 0","court depth:",depth)
+        print("[District131] Open driveway side +X:",cf:PointToWorldSpace(Vector3.new(half,0,0)),cf:PointToWorldSpace(Vector3.new(half,0,depth)),"restored Z=0 fence; gate width:",gateHalf*2)
         local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Otworz brame";prompt.ObjectText="Prywatna posiadlosc";prompt.MaxActivationDistance=14;prompt.RequiresLineOfSight=false;prompt.Parent=control
         local players=game:GetService("Players")
         local function owner(p)
