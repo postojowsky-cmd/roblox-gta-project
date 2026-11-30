@@ -41,3 +41,34 @@ end
 print("[CityMaterials139] Mode:", custom and "CityAsphalt PBR" or "Built-in Asphalt")
 print("[CityMaterials139] Matched:", matched, "Changed:", changed)
 if matched == 0 then warn("[CityMaterials139] No safe road candidates; map unchanged") end
+
+-- Studio-only discovery: recover existing material assets without guessing IDs.
+if not custom and game:GetService("RunService"):IsStudio() then
+    local variants = 0
+    for _, v in ipairs(MS:GetDescendants()) do
+        if v:IsA("MaterialVariant") then
+            variants += 1
+            print("[PBR140] VARIANT", v.Name, v.BaseMaterial.Name, v.ColorMap, v.NormalMap, v.RoughnessMap)
+        end
+    end
+    print("[PBR140] Variants:", variants)
+    local seen, count = {}, 0
+    for _, p in ipairs(W:GetDescendants()) do
+        if not p:IsA("MeshPart") then continue end
+        local n = p.Name:lower()
+        local parent = p.Parent and p.Parent.Name:lower() or ""
+        if p.Material ~= Enum.Material.Asphalt and not (n:find("asphalt",1,true) or n:find("road",1,true) or parent:find("asphalt",1,true) or parent:find("road",1,true)) then continue end
+        local s = p:FindFirstChildWhichIsA("SurfaceAppearance")
+        if s and s.ColorMap ~= "" and s.NormalMap ~= "" and s.RoughnessMap ~= "" then
+            local key = s.ColorMap .. "|" .. s.NormalMap .. "|" .. s.RoughnessMap
+            if not seen[key] then
+                seen[key] = true
+                count += 1
+                print("[PBR140] SOURCE", p:GetFullName(), s.ColorMap, s.NormalMap, s.RoughnessMap)
+                if count >= 12 then break end
+            end
+        end
+    end
+    print("[PBR140] Candidate texture sets:", count)
+    print("[PBR140] COMPLETE")
+end
