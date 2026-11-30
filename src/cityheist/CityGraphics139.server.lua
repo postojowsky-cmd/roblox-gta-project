@@ -22,29 +22,29 @@ marker.Name = "CityGraphics139RuntimeLock"
 marker.Parent = lock
 
 L.Brightness = 2.5
-L.ClockTime = 15.75
+L.ClockTime = 14.75
 L.GlobalShadows = true
 L.ShadowSoftness = 0.3
-L.ExposureCompensation = -0.1
-L.Ambient = Color3.fromRGB(65, 65, 73)
-L.OutdoorAmbient = Color3.fromRGB(115, 119, 130)
+L.ExposureCompensation = 0
+L.Ambient = Color3.fromRGB(90, 88, 85)
+L.OutdoorAmbient = Color3.fromRGB(140, 138, 134)
 L.EnvironmentDiffuseScale = 1
 L.EnvironmentSpecularScale = 1
 
 local atmosphere = effect("Atmosphere", "CityAtmosphere139", L)
 atmosphere.Density = 0.27
 atmosphere.Offset = 0.1
-atmosphere.Color = Color3.fromRGB(205, 220, 240)
-atmosphere.Decay = Color3.fromRGB(135, 145, 165)
+atmosphere.Color = Color3.fromRGB(218, 226, 235)
+atmosphere.Decay = Color3.fromRGB(160, 153, 143)
 atmosphere.Glare = 0.12
 atmosphere.Haze = 1.15
 
 local color = effect("ColorCorrectionEffect", "CityColor139", L)
 color.Enabled = true
 color.Brightness = 0
-color.Contrast = 0.08
-color.Saturation = 0.04
-color.TintColor = Color3.fromRGB(255, 249, 242)
+color.Contrast = 0.04
+color.Saturation = -0.04
+color.TintColor = Color3.fromRGB(255, 250, 244)
 
 local bloom = effect("BloomEffect", "CityBloom139", L)
 bloom.Enabled = true
