@@ -2315,24 +2315,9 @@ do
         local function localPart(n,size,offset,color,material)
             return part(court,n,size,CFrame.new(p.X,top,p.Z)*cf.Rotation*CFrame.new(offset),color,material,true)
         end
-        local center=localPart("ArrivalLane",Vector3.new(22,.45,24),Vector3.new(0,-.225,0),asphalt,Enum.Material.Asphalt)
+        -- One continuous asphalt surface, without separate parking bays or markings.
+        local center=localPart("ArrivalAsphalt126",Vector3.new(46,.6,30),Vector3.new(0,-.18,0),asphalt,Enum.Material.Asphalt)
         local l,h=bounds(center);plazaRect=rect(l,h)
-        for _,side in ipairs({-1,1}) do
-            local wingCF=CFrame.new(p.X,top,p.Z)*cf.Rotation*CFrame.new(side*17,0,0)
-            local corners={}
-            for _,xx in ipairs({-6,6}) do for _,zz in ipairs({-12,12}) do table.insert(corners,wingCF:PointToWorldSpace(Vector3.new(xx,0,zz))) end end
-            local rr={x1=math.huge,x2=-math.huge,z1=math.huge,z2=-math.huge}
-            for _,v in ipairs(corners) do rr.x1=math.min(rr.x1,v.X);rr.x2=math.max(rr.x2,v.X);rr.z1=math.min(rr.z1,v.Z);rr.z2=math.max(rr.z2,v.Z) end
-            if not collision(staticIndex,rr,1) and not collision(reservedIndex,rr,1,true) and not collision(accessIndex,rr,1) then
-                localPart("ParkingBay",Vector3.new(12,.45,24),Vector3.new(side*17,-.225,0),asphalt,Enum.Material.Asphalt)
-                localPart("OuterCurb",Vector3.new(.8,.5,24),Vector3.new(side*23,.25,0),curb,Enum.Material.Concrete)
-                for _,z in ipairs({-8,0,8}) do
-                    localPart("BayMark",Vector3.new(10,.035,.16),Vector3.new(side*17,.025,z),Color3.fromRGB(235,233,221),Enum.Material.SmoothPlastic)
-                end
-                plazaRect={x1=math.min(plazaRect.x1,rr.x1),x2=math.max(plazaRect.x2,rr.x2),z1=math.min(plazaRect.z1,rr.z1),z2=math.max(plazaRect.z2,rr.z2)}
-                parking+=1
-            end
-        end
         -- Grass decoration can extend above the voxel surface. Remove grass
         -- material under the entire arrival court and trim the approach.
         local rr=plazaRect
@@ -2366,7 +2351,10 @@ do
             return part(court,n,size,cf*CFrame.new(x,y,z),c,mat,true)
         end
         local half=23
-        local gateHalf=15
+        local gateHalf=10
+        local rearLocal=cf:PointToObjectSpace(rear)
+        local gateCenter=rearLocal.X>=0 and 11 or -11
+        local gateZ=15
         -- Retain the old entrance hedges, remove the redundant decorative gate.
         for _,p in ipairs(entry:GetChildren()) do
             if p.Name=="GatePillar" or p.Name=="PillarCap" or p.Name=="Lantern" or p.Name=="GateRail" or p.Name=="GateBar" or p.Name=="EstateSign" then p:Destroy() end
@@ -2380,32 +2368,29 @@ do
             for z=-len/2+.5,len/2,.95 do part(court,"FenceBar123",Vector3.new(.25,8,.25),frame*CFrame.new(0,4,z),iron,Enum.Material.Metal,true) end
             fenceCount+=1
         end
+        -- Keep only the outer court sides. No transverse or diagonal fence
+        -- at the uphill opening: the existing hedges remain untouched.
         for _,side in ipairs({-1,1}) do
-            local back=cf:PointToObjectSpace(rear+rearRight*side*17)
-            -- Follow the outside edge of the parking bay before turning toward the hedge.
-            local cornerZ=-12
-            fence(side*half,12,side*half,cornerZ)
-            fence(side*half,cornerZ,back.X,back.Z)
-            fp("FencePost125",Vector3.new(1.5,9,1.5),side*half,4.5,cornerZ,stone,Enum.Material.Concrete)
-            fence(side*half,12,side*gateHalf,12)
-            fp("FencePost123",Vector3.new(1.5,9,1.5),side*half,4.5,12,stone,Enum.Material.Concrete)
-            fp("FencePost123",Vector3.new(1.5,9,1.5),back.X,4.5,back.Z,stone,Enum.Material.Concrete)
-            fp("GatePost123",Vector3.new(1.6,9,1.6),side*gateHalf,4.5,12,stone,Enum.Material.Concrete)
+            fence(side*half,gateZ,side*half,-15)
+            fence(side*half,gateZ,gateCenter+side*gateHalf,gateZ)
+            fp("FencePost126",Vector3.new(1.5,9,1.5),side*half,4.5,-15,stone,Enum.Material.Concrete)
+            fp("FencePost126",Vector3.new(1.5,9,1.5),side*half,4.5,gateZ,stone,Enum.Material.Concrete)
+            fp("GatePost123",Vector3.new(1.6,9,1.6),gateCenter+side*gateHalf,4.5,gateZ,stone,Enum.Material.Concrete)
         end
         local leaves={}
         for _,side in ipairs({-1,1}) do
             local model=Instance.new("Model");model.Name="OwnerGateLeaf123";model.Parent=court
-            local hinge=cf*CFrame.new(side*14.8,0,12)
+            local hinge=cf*CFrame.new(gateCenter+side*9.8,0,gateZ)
             local function bar(n,size,x,y)
                 return part(model,n,size,hinge*CFrame.new(-side*x,y,0),iron,Enum.Material.Metal,true)
             end
-            local root=bar("GateBottom",Vector3.new(14.7,.4,.5),7.35,.8)
+            local root=bar("GateBottom",Vector3.new(9.7,.4,.5),4.85,.8)
             model.PrimaryPart=root
-            bar("GateTop",Vector3.new(14.7,.4,.5),7.35,7.5)
-            for x=.25,14.5,.8 do bar("GateBar",Vector3.new(.25,7.4,.25),x,4) end
+            bar("GateTop",Vector3.new(9.7,.4,.5),4.85,7.5)
+            for x=.25,9.5,.8 do bar("GateBar",Vector3.new(.25,7.4,.25),x,4) end
             table.insert(leaves,{model=model,hinge=hinge,relative=hinge:ToObjectSpace(model:GetPivot()),side=side})
         end
-        local control=fp("GateControl123",Vector3.new(.8,1.2,.8),15,3.8,13.2,iron,Enum.Material.Metal)
+        local control=fp("GateControl123",Vector3.new(.8,1.2,.8),gateCenter+gateHalf,3.8,gateZ+1.2,iron,Enum.Material.Metal)
         local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Otworz brame";prompt.ObjectText="Prywatna posiadlosc";prompt.MaxActivationDistance=14;prompt.RequiresLineOfSight=false;prompt.Parent=control
         local players=game:GetService("Players")
         local function owner(p)
@@ -2422,7 +2407,7 @@ do
             if busy or not owner(p) then return end
             if opened then
                 local params=OverlapParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={court}
-                for _,q in ipairs(W:GetPartBoundsInBox(cf*CFrame.new(0,4,7),Vector3.new(34,9,34),params)) do
+                for _,q in ipairs(W:GetPartBoundsInBox(cf*CFrame.new(gateCenter,4,gateZ-4),Vector3.new(24,9,24),params)) do
                     if not q.Anchored or (q.Parent and q.Parent:FindFirstChildOfClass("Humanoid")) then return end
                 end
             end
@@ -2495,7 +2480,7 @@ do
         end
         task.wait()
     end
-    print("[District125] Pavement runs:",walks,"grass verges:",lawns,"lawn tiles:",infill,"fence sections:",fenceCount,"parking bays:",parking)
+    print("[District126] Pavement runs:",walks,"grass verges:",lawns,"lawn tiles:",infill,"fence sections:",fenceCount,"parking bays:",parking)
 
 end
 print(string.format("[CityReplan94] DONE: %d buildings, %d central, %d parking lots, 1 fuel station, %d decorations, %d landscape chunks",total,centerCount,parkingCount,decor,chunks))
