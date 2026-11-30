@@ -1871,14 +1871,14 @@ do
                         if #shrubPool>0 then
                             local model=shrubPool[(hedgeCount%#shrubPool)+1]:Clone()
                             local l,h=bounds(model)
-                            model:ScaleTo(model:GetScale()*5/math.max(h.Y-l.Y,.1))
+                            model:ScaleTo(model:GetScale()*10/math.max(h.Y-l.Y,.1))
                             model:PivotTo(CFrame.Angles(0,rng:NextNumber(0,6.28),0))
                             l,h=bounds(model)
                             model:PivotTo(model:GetPivot()+Vector3.new(p.X-(l.X+h.X)/2,y-l.Y,p.Z-(l.Z+h.Z)/2))
                             model.Parent=entry
                         elseif #meshPool>0 then
                             local q=meshPool[(hedgeCount%#meshPool)+1]:Clone()
-                            q.Size=Vector3.new(4.5,5,4.2);q.CFrame=CFrame.new(p.X,y+2.4,p.Z)*CFrame.Angles(0,rng:NextNumber(0,6.28),0)
+                            q.Size=Vector3.new(5.5,10,5.5);q.CFrame=CFrame.new(p.X,y+4.9,p.Z)*CFrame.Angles(0,rng:NextNumber(0,6.28),0)
                             q.Anchored=true;q.CanCollide=false;q.CanQuery=false;q.CanTouch=false;q.Parent=entry
                         else
                             -- No verified foliage mesh: retain a simple placeholder, explicitly logged.
@@ -1934,7 +1934,7 @@ do
                     for zz=-4.4,4.4,.8 do
                         part(entry,"GateBar",Vector3.new(.22,5,.22),leafCF*CFrame.new(0,3.2,zz),iron,Enum.Material.Metal,true)
                     end
-                    for dist=12,66,6 do
+                    for dist=36,114,6 do
                         if math.abs(dist-32)<6 then continue end
                         local frame=atDistance(dist)*CFrame.new(side*15,0,0)
                         local p=frame.Position
@@ -2241,7 +2241,7 @@ do
         for _,p in ipairs(decks) do if intersects(rr,p,3) then return true end end
         return collision(staticIndex,rr,1) or collision(reservedIndex,rr,1,true) or collision(accessIndex,rr,1) or (checkRoad and collision(roadIndex,rr,1))
     end
-    local red=Color3.fromRGB(151,65,56)
+    local red=Color3.fromRGB(165,165,160)
     local grass=Color3.fromRGB(83,112,62)
     local curb=Color3.fromRGB(177,175,168)
     local asphalt=Color3.fromRGB(65,67,70)
@@ -2270,7 +2270,8 @@ do
     end
     local plazaRect
     if apron then
-        local cf=apron.CFrame*CFrame.new(0,0,2)
+        local raw=apron.CFrame*CFrame.new(0,0,2)
+        local cf=CFrame.lookAt(raw.Position,raw.Position+Vector3.new(raw.LookVector.X,0,raw.LookVector.Z))
         local p=cf.Position
         local top=streetY+.12
         -- A rectangular paved arrival court with an open central vehicle lane.
@@ -2315,6 +2316,82 @@ do
         end end
         terrain:WriteVoxels(region,4,m,o)
     end
+    -- Step 123: fenced arrival court, owner-controlled gate at the city side.
+    local fenceCount=0
+    if apron and plazaRect then
+        local court=finish:FindFirstChild("EstateForecourt122")
+        local raw=apron.CFrame*CFrame.new(0,0,2)
+        local cf=CFrame.lookAt(Vector3.new(raw.X,streetY+.12,raw.Z),Vector3.new(raw.X+raw.LookVector.X,streetY+.12,raw.Z+raw.LookVector.Z))
+        local iron=Color3.fromRGB(36,39,39)
+        local stone=Color3.fromRGB(147,145,137)
+        local function fp(n,size,x,y,z,c,mat)
+            return part(court,n,size,cf*CFrame.new(x,y,z),c,mat,true)
+        end
+        local half=parking==2 and 23 or 11
+        -- Retain the old entrance hedges, remove the redundant decorative gate.
+        for _,p in ipairs(entry:GetChildren()) do
+            if p.Name=="GatePillar" or p.Name=="PillarCap" or p.Name=="Lantern" or p.Name=="GateRail" or p.Name=="GateBar" or p.Name=="EstateSign" then p:Destroy() end
+        end
+        local function fence(ax,az,bx,bz)
+            local a,b=Vector3.new(ax,0,az),Vector3.new(bx,0,bz)
+            local len=(b-a).Magnitude
+            if len<.5 then return end
+            local frame=cf*CFrame.lookAt((a+b)/2,b)
+            for _,y in ipairs({1,7.5}) do part(court,"FenceRail123",Vector3.new(.45,.4,len),frame*CFrame.new(0,y,0),iron,Enum.Material.Metal,true) end
+            for z=-len/2+.5,len/2,.95 do part(court,"FenceBar123",Vector3.new(.25,8,.25),frame*CFrame.new(0,4,z),iron,Enum.Material.Metal,true) end
+            fenceCount+=1
+        end
+        for _,side in ipairs({-1,1}) do
+            fence(side*half,-12,side*half,12)
+            fence(side*half,-12,side*10.5,-12)
+            fence(side*half,12,side*10.5,12)
+            for _,z in ipairs({-12,12}) do fp("FencePost123",Vector3.new(1.5,9,1.5),side*half,4.5,z,stone,Enum.Material.Concrete) end
+            fp("GatePost123",Vector3.new(1.6,9,1.6),side*10.5,4.5,12,stone,Enum.Material.Concrete)
+        end
+        local leaves={}
+        for _,side in ipairs({-1,1}) do
+            local model=Instance.new("Model");model.Name="OwnerGateLeaf123";model.Parent=court
+            local hinge=cf*CFrame.new(side*10.3,0,12)
+            local function bar(n,size,x,y)
+                return part(model,n,size,hinge*CFrame.new(-side*x,y,0),iron,Enum.Material.Metal,true)
+            end
+            local root=bar("GateBottom",Vector3.new(10.2,.4,.5),5.1,.8)
+            model.PrimaryPart=root
+            bar("GateTop",Vector3.new(10.2,.4,.5),5.1,7.5)
+            for x=.25,10,.8 do bar("GateBar",Vector3.new(.25,7.4,.25),x,4) end
+            table.insert(leaves,{model=model,hinge=hinge,relative=hinge:ToObjectSpace(model:GetPivot()),side=side})
+        end
+        local control=fp("GateControl123",Vector3.new(.8,1.2,.8),10.5,3.8,13.2,iron,Enum.Material.Metal)
+        local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Otworz brame";prompt.ObjectText="Prywatna posiadlosc";prompt.MaxActivationDistance=14;prompt.RequiresLineOfSight=false;prompt.Parent=control
+        local players=game:GetService("Players")
+        local function owner(p)
+            if game.CreatorType==Enum.CreatorType.User and p.UserId==game.CreatorId then return true end
+            if game.CreatorType==Enum.CreatorType.Group then
+                local ok,rank=pcall(function() return p:GetRankInGroup(game.CreatorId) end)
+                if ok and rank==255 then return true end
+            end
+            -- Local single-player Studio test only; never grant public server access.
+            return RS:IsStudio() and #players:GetPlayers()==1
+        end
+        local opened,busy=false,false
+        prompt.Triggered:Connect(function(p)
+            if busy or not owner(p) then return end
+            if opened then
+                local params=OverlapParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={court}
+                for _,q in ipairs(W:GetPartBoundsInBox(cf*CFrame.new(0,4,7),Vector3.new(24,9,24),params)) do
+                    if not q.Anchored or (q.Parent and q.Parent:FindFirstChildOfClass("Humanoid")) then return end
+                end
+            end
+            busy=true;prompt.Enabled=false
+            for i=1,40 do
+                local t=i/40;t=t*t*(3-2*t)
+                local angle=(opened and 1-t or t)*math.pi/2
+                for _,v in ipairs(leaves) do v.model:PivotTo(v.hinge*CFrame.Angles(0,-v.side*angle,0)*v.relative) end
+                task.wait(.035)
+            end
+            opened=not opened;busy=false;prompt.ActionText=opened and "Zamknij brame" or "Otworz brame";prompt.Enabled=true
+        end)
+    end
     -- Use the real outer road edge, leaving crossings and driveways open.
     for _,s in ipairs(ring) do
         local horizontal=s.horizontal
@@ -2351,11 +2428,30 @@ do
             end
             flush()
         end
-        runs(.4,7.4,"RedBrickSidewalk",red,Enum.Material.Brick,true)
+        runs(.4,7.4,"PerimeterPavement123",red,Enum.Material.Concrete,true)
         runs(7.6,18,"GrassVerge",grass,Enum.Material.Grass,false)
         runs(18,30,"GrassVergeOuter",grass,Enum.Material.Grass,false)
         task.wait()
     end
-    print("[District122] Red sidewalk runs:",walks,"grass verges:",lawns,"parking bays:",parking,"forecourt:",plazaRect~=nil)
+    -- Fill unused flat grey margins inside the perimeter, avoiding plots and paths.
+    local infill=0
+    for x=math.floor((minX-32)/8)*8,maxX+32,8 do
+        for z=math.floor((minZ-32)/8)*8,maxZ+32,8 do
+            if math.min(math.abs(x-minX),math.abs(x-maxX),math.abs(z-minZ),math.abs(z-maxZ))>100 then continue end
+            local rr={x1=x,x2=x+8,z1=z,z2=z+8}
+            if blocked(rr,true) or collision(reservedIndex,rr,.5) or (plazaRect and intersects(rr,plazaRect,5)) then continue end
+            -- Avoid covering newly placed pavement and existing green verges.
+            local edge=math.min(math.abs(x+4-minX),math.abs(x+4-maxX),math.abs(z+4-minZ),math.abs(z+4-maxZ))
+            if edge<12 then continue end
+            local y=level(rr)
+            if y then
+                slab("LawnInfill123",rr,y+.09,.22,grass,Enum.Material.Grass)
+                infill+=1
+            end
+        end
+        task.wait()
+    end
+    print("[District123] Pavement runs:",walks,"grass verges:",lawns,"lawn tiles:",infill,"fence sections:",fenceCount,"parking bays:",parking)
+
 end
 print(string.format("[CityReplan94] DONE: %d buildings, %d central, %d parking lots, 1 fuel station, %d decorations, %d landscape chunks",total,centerCount,parkingCount,decor,chunks))
