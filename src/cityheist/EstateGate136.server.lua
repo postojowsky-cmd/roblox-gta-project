@@ -4,11 +4,20 @@ local W = workspace
 if W:GetAttribute("CityHeistBaked132") ~= true then return end
 local RS = game:GetService("RunService")
 local Players = game:GetService("Players")
-local estate = W:WaitForChild("CityOwnerEstate105", 30)
-local court = estate and estate:FindFirstChild("EstateForecourt127", true)
+local infrastructure = W:WaitForChild("CityHeistInfrastructure86", 30)
+local district = infrastructure and infrastructure:FindFirstChild("District122")
+local court = district and district:FindFirstChild("EstateForecourt127")
 local control = court and court:FindFirstChild("GateControl127")
-local prompt = control and control:FindFirstChildOfClass("ProximityPrompt")
-if not prompt then warn("[EstateGate136] Missing saved gate prompt"); return end
+if not control or not control:IsA("BasePart") then warn("[EstateGate136] Missing saved gate control"); return end
+local prompt = control:FindFirstChildOfClass("ProximityPrompt")
+if not prompt then
+    prompt = Instance.new("ProximityPrompt")
+    prompt.ActionText = "Otworz brame"
+    prompt.ObjectText = "Prywatna posiadlosc"
+    prompt.MaxActivationDistance = 14
+    prompt.RequiresLineOfSight = false
+    prompt.Parent = control
+end
 local a = Vector3.new(769.430725, control.Position.Y - 3.8, 577.119324)
 local b = Vector3.new(773.776123, a.Y, 625.207031)
 local right = (b-a).Unit
@@ -37,6 +46,8 @@ local function owner(p)
     end
     return RS:IsStudio() and #Players:GetPlayers() == 1
 end
+if control:GetAttribute("EstateGate136Bound") then return end
+control:SetAttribute("EstateGate136Bound", true)
 local opened, busy = false, false
 prompt.ActionText = "Otworz brame"
 prompt.Enabled = true
