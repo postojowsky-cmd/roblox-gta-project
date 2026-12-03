@@ -1,5 +1,40 @@
 # City Heist: Drive & Escape — plan rozwoju
 
+## Priorytety po sesji 04 — v147
+
+1. Rozwinąć partery przy północnym skrzyżowaniu Downtown i uporządkować ciąg krawężników. Sprawdzić drzwi i przejścia pod kątem docelowych interakcji.
+2. Rozszerzyć pieszy dostęp do parku, dopracować dojazd do wschodniego parkingu oraz oddzielić przyległe przestrzenie pojazdów i pieszych.
+3. Przy tylnym tarasie rezydencji zmierzyć ciągłą przerwę między murem i stokiem. Poprowadzić eksperyment na kopii bez zmiany zaakceptowanego przejazdu.
+4. Powtórzyć benchmark v147 z tą samą kamerą, poziomem grafiki i potwierdzonym fokusem. Oddzielić koszt geometrii od limitu klatek.
+
+[Wyniki sesji 04](docs/SESSION_2026-12-03.md#sesja-04--v147) · [Punkt wznowienia na v148](docs/SESSION_2026-12-03.md#podsumowanie-dnia-i-punkt-wznowienia)
+
+## Priorytety po sesji 03 — v146
+
+1. Znaleźć dwa przygotowane place 90 × 80 studów dla G02 i G05 lub zaprojektować ich dopasowanie do mniejszych działek z zachowaniem wymiarów stanowisk. Przejechać także cztery nowo uruchomione zjazdy.
+2. Rozszerzyć przebudowę Downtown od narożnika CityPrefab_06_C do sąsiednich parterów i dojść do pasów. Kolejne miejsca opisano w dzienniku sesji 03.
+3. Przeprowadzić pomiar tej samej kamery z fokusem i bez fokusu, zebrać ślad MicroProfilera i czas GPU. Profilować osobno siatki lasu oraz materiały, cienie i oświetlenie rezydencji.
+
+[Wyniki sesji 03](docs/SESSION_2026-12-03.md#sesja-03--v146)
+
+## Priorytety po sesji 02 — v145
+
+1. Przejechać pełną trasę od G04 do banku i z powrotem. Zweryfikować skręty i wyjazd G06 oraz rozmieścić pozostałe garaże po przygotowaniu dojazdów.
+2. Przetestować pełną pętlę na dwóch klientach, w tym równoczesne żądania pojazdu, pościg i powrót z więzienia.
+3. Powtórzyć [benchmark](docs/BENCHMARK_CITY_HEIST.md) na aktywnym kliencie. Zacząć profilowanie od lasu, panoramy centrum i rezydencji. Wykonać osobną próbkę z czynną policją i strażnikami.
+4. Sprawdzić ciągłość wyjazdów, północnego skrzyżowania i ścieżki pod tarasem także z przeciwnych kierunków.
+
+[Wyniki sesji 02](docs/SESSION_2026-12-03.md#sesja-02--v145)
+
+## Priorytety po sesji 01 — v144
+
+1. Przywrócić normalny przepływ garażu, odzyskując zgodne terminale, sloty i szablon Saaba z wcześniejszej wersji. Potwierdzić zakup, wyjęcie, prowadzenie i schowanie samochodu.
+2. Sprawdzić na dwóch klientach pościg, areszt, odsiadkę i powrót do gry. Sprawdzić zapis w odizolowanym środowisku testowym.
+3. Powtórzyć pomiar klienta poza wspólnym procesem testowym, na trasach przez centrum, przedmieścia, rezydencję i las. Szukać kosztu cieni, kolizji oraz doczytywania poszczególnych sektorów.
+4. Zacząć korekty wizualne od oznakowania jednego centralnego skrzyżowania i styku drogi ze skarpą. Zachować istniejące prefabrykaty i porównać zrzuty z tych samych kamer.
+
+[Wyniki sesji 01](docs/SESSION_2026-12-03.md#sesja-01--stabilizacja-v144)
+
 ## Priorytet (23.11.2026)
 **Najpierw ukończyć ogólne systemy i zawartość gry (grywalny MVP), później dopracowywać mechaniki, animacje, pojazdy i grafikę.** Nie zaczynać teraz prac nad zamkami aut, światłami, paliwem ani detalami HUD pojazdu.
 

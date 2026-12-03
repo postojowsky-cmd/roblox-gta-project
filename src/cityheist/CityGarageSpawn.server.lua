@@ -49,6 +49,7 @@ local function nearestGarage(position)
 end
 
 local function freeSlot(garage)
+    local fallback
     for _, slot in ipairs(garage:GetDescendants()) do
         if slot:IsA("BasePart") and slot.Name:match("^VehicleSpawn_%d+$") then
             local occupied = false
@@ -61,9 +62,15 @@ local function freeSlot(garage)
                     end
                 end
             end
-            if not occupied then return slot end
+            if not occupied then
+                if slot:GetAttribute("PreferredGarageSpawn") == true then
+                    return slot
+                end
+                fallback = fallback or slot
+            end
         end
     end
+    return fallback
 end
 
 local function respond(player, ok, message)
@@ -112,6 +119,12 @@ event.OnServerEvent:Connect(function(player, vehicleName)
     car:SetAttribute("OwnerUserId", player.UserId)
     car.Parent = active
     local ok, err = pcall(function()
+        local pivot = car:GetPivot()
+        local forward = slot.CFrame.LookVector
+        local heading = Vector3.new(forward.X, 0, forward.Z)
+        if heading.Magnitude > 0 then
+            car:PivotTo(CFrame.lookAlong(pivot.Position, heading))
+        end
         -- Slot ma srodek ~0.65 nad podlozem; umieszczamy podstawe
         -- PhysicsSupport nieco nad gorna powierzchnia slotu.
         local top = slot.Position.Y + slot.Size.Y / 2

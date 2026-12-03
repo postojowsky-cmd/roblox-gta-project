@@ -6,6 +6,7 @@ local MS = game:GetService("MaterialService")
 local city = W:FindFirstChild("CityBlockout")
 local roads = city and city:FindFirstChild("Roads")
 if not roads then warn("[CityMaterials139] Missing CityBlockout.Roads"); return end
+if roads:GetAttribute("CityMaterials139Applied") then return end
 local variant = MS:FindFirstChild("CityAsphalt")
 local custom = variant and variant:IsA("MaterialVariant")
     and variant.BaseMaterial == Enum.Material.Asphalt
@@ -39,6 +40,7 @@ for _, p in ipairs(roads:GetDescendants()) do
         changed += 1
     end
 end
+roads:SetAttribute("CityMaterials139Applied", true)
 print("[CityMaterials139] Mode:", custom and "CityAsphalt PBR" or "Built-in Asphalt")
 print("[CityMaterials139] Matched:", matched, "Changed:", changed)
 if matched == 0 then warn("[CityMaterials139] No safe road candidates; map unchanged") end
