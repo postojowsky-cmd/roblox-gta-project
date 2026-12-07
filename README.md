@@ -1,30 +1,36 @@
 # Roblox City Heist: Drive & Escape
 
-## Aktualny stan — 26.11.2026
+## Aktualny build deweloperski
 
-**Krok 120 — zakończona sesja deweloperska.** Nowy układ miasta: 198 budynków (65 centralnych), 8 parkingów, stacja paliw, góry, lasy, park i willa z przejezdnym podjazdem. W ostatnim teście wygenerowano 10 zagospodarowanych działek oraz 42 nasadzenia żywopłotu. Próba połączenia ślepych ulic nie dała rezultatów (0 połączeń, 0 placów do zawracania).
+OtwĂłrz lokalny plik `City Heist Drive Escape v154.rbxl` w Roblox Studio. Wersja dodaje handel dwoma fikcyjnymi towarami, dwĂłch nowych NPC, ekwipunek, cztery gotowe outfity i izolacjÄ™ starszych sterownikĂłw aut. Gra zachowuje legalnÄ… Ĺ›cieĹĽkÄ™ od kuriera do pierwszego samochodu oraz istniejÄ…ce napady i wiÄ™zienie. TrwaĹ‚y zapis i publiczne wydanie pozostajÄ… w weryfikacji.
 
-**[Dziennik sesji 26.11.2026 — wykonane prace, wyniki testów i plan kroku 121](docs/SESSION_2026-11-26.md).**
+[Instrukcja gracza](docs/PLAYER_GUIDE.md) Â· [Wyniki QA](docs/QA_FINAL_REPORT.md) Â· [Punkt wznowienia](docs/SESSION_2026-12-07_PHASE_II.md)
 
-Gałąź rozwojowa: `feature/saab-ground-placement`. Główny skrypt mapy: `src/cityheist/CityReplan94.server.lua`. Ostatni test: lokalne miejsce `City Heist Drive Escape v92.rbxl`, Roblox Studio + Rojo.
+## Aktualny stan â€” 26.11.2026
 
-**Uwaga:** najnowszy świat powstaje w Play, nie jest jeszcze trwale zapisany ani opublikowany. Do odtworzenia potrzebne są lokalne szablony i dostępne assety Creator Store. Następny krok: naprawa ślepych ulic i połączenia terenu z drogami, następnie trwały zapis świata.
+**Krok 120 â€” zakoĹ„czona sesja deweloperska.** Nowy ukĹ‚ad miasta: 198 budynkĂłw (65 centralnych), 8 parkingĂłw, stacja paliw, gĂłry, lasy, park i willa z przejezdnym podjazdem. W ostatnim teĹ›cie wygenerowano 10 zagospodarowanych dziaĹ‚ek oraz 42 nasadzenia ĹĽywopĹ‚otu. PrĂłba poĹ‚Ä…czenia Ĺ›lepych ulic nie daĹ‚a rezultatĂłw (0 poĹ‚Ä…czeĹ„, 0 placĂłw do zawracania).
 
----
+**[Dziennik sesji 26.11.2026 â€” wykonane prace, wyniki testĂłw i plan kroku 121](docs/SESSION_2026-11-26.md).**
 
-## Aktualny stan — 23.11.2026
+GaĹ‚Ä…Ĺş rozwojowa: `feature/saab-ground-placement`. GĹ‚Ăłwny skrypt mapy: `src/cityheist/CityReplan94.server.lua`. Ostatni test: lokalne miejsce `City Heist Drive Escape v92.rbxl`, Roblox Studio + Rojo.
 
-**Sesja zakończona.** W Roblox Studio potwierdzono wygenerowanie **28 dodatkowych budynków (20 + 8)**, **65 dekoracji** (23 drzewa, 28 latarni, 14 ławek), **2 parkingów**, **1 stacji benzynowej** oraz **3 oznaczonych dojazdów**. Saab został przetestowany przy stacji. Oryginalne drogi i istniejące mechaniki pozostały bez zmian.
-
-**Pełny dziennik zmian, nazwy skryptów, checklistę zabezpieczenia pracy i plan kroku 90:** [docs/SESSION_2026-11-23.md](docs/SESSION_2026-11-23.md).
-
-> **Ważne:** ta rozbudowa na razie działa w trybie testowym **Roblox Studio / Play**. Skrypty używają `RunService:IsStudio()`, a modele powstają dynamicznie. Nie oznacza to, że nowe obiekty zostaną automatycznie trwale zapisane w `.rbxl` lub pojawią się w opublikowanej grze. Przed wydaniem potrzebne jest zapisanie/bake mapy albo przygotowanie bezpiecznego trybu produkcyjnego i weryfikacja uprawnień do assetów.
-
-**Po zakończeniu sesji:** sprawdź `git status`, pobierz najnowsze zmiany `git pull` na gałęzi `feature/saab-ground-placement`, zachowaj kopię miejsca Roblox Studio, a następną sesję zacznij od kontroli dojazdów i decyzji o trwałym zapisie mapy.
+**Uwaga:** najnowszy Ĺ›wiat powstaje w Play, nie jest jeszcze trwale zapisany ani opublikowany. Do odtworzenia potrzebne sÄ… lokalne szablony i dostÄ™pne assety Creator Store. NastÄ™pny krok: naprawa Ĺ›lepych ulic i poĹ‚Ä…czenia terenu z drogami, nastÄ™pnie trwaĹ‚y zapis Ĺ›wiata.
 
 ---
 
-## Aktualny stan projektu — 16.11.2026
+## Aktualny stan â€” 23.11.2026
+
+**Sesja zakoĹ„czona.** W Roblox Studio potwierdzono wygenerowanie **28 dodatkowych budynkĂłw (20 + 8)**, **65 dekoracji** (23 drzewa, 28 latarni, 14 Ĺ‚awek), **2 parkingĂłw**, **1 stacji benzynowej** oraz **3 oznaczonych dojazdĂłw**. Saab zostaĹ‚ przetestowany przy stacji. Oryginalne drogi i istniejÄ…ce mechaniki pozostaĹ‚y bez zmian.
+
+**PeĹ‚ny dziennik zmian, nazwy skryptĂłw, checklistÄ™ zabezpieczenia pracy i plan kroku 90:** [docs/SESSION_2026-11-23.md](docs/SESSION_2026-11-23.md).
+
+> **WaĹĽne:** ta rozbudowa na razie dziaĹ‚a w trybie testowym **Roblox Studio / Play**. Skrypty uĹĽywajÄ… `RunService:IsStudio()`, a modele powstajÄ… dynamicznie. Nie oznacza to, ĹĽe nowe obiekty zostanÄ… automatycznie trwale zapisane w `.rbxl` lub pojawiÄ… siÄ™ w opublikowanej grze. Przed wydaniem potrzebne jest zapisanie/bake mapy albo przygotowanie bezpiecznego trybu produkcyjnego i weryfikacja uprawnieĹ„ do assetĂłw.
+
+**Po zakoĹ„czeniu sesji:** sprawdĹş `git status`, pobierz najnowsze zmiany `git pull` na gaĹ‚Ä™zi `feature/saab-ground-placement`, zachowaj kopiÄ™ miejsca Roblox Studio, a nastÄ™pnÄ… sesjÄ™ zacznij od kontroli dojazdĂłw i decyzji o trwaĹ‚ym zapisie mapy.
+
+---
+
+## Aktualny stan projektu â€” 16.11.2026
 
 **Status: grywalny prototyp w Roblox Studio; dalszy rozwoj w toku.** Ponizsze funkcje zostaly zbudowane i przetestowane w lokalnym pliku `Game.rbxl`.
 
@@ -50,7 +56,7 @@ Gałąź rozwojowa: `feature/saab-ground-placement`. Główny skrypt mapy: `src/
 
 
 > **Oficjalny projekt szkolny na zajecia zawodowe z zakresu programowania i kontroli wersji.**
-> 
+>
 > *Zanurz sie w niebezpiecznym, tetniacym zyciem otwartym swiecie, gdzie liczy sie refleks, spryt i szybkie samochody. Przejmij kontrole nad ulicami miasta jako przestepca planujacy skoki zycia lub stan po stronie prawa i powstrzymaj fale przestepczosci!*
 
 ---
@@ -59,7 +65,7 @@ Gałąź rozwojowa: `feature/saab-ground-placement`. Główny skrypt mapy: `src/
 
 **Roblox City Heist** to wieloosobowa gra akcji w otwartym swiecie stworzona w srodowisku **Roblox Studio**, inspirowana mechanikami serii *Grand Theft Auto (GTA)*.
 
-Gracze trafiaja do tetniacej zyciem metropolii, w ktorej kazda decyzja ma swoje konsekwencje. Zorganizuj napad na lokalny bank, obrabuj kase pancerna w sklepie, a nastepnie wskakuj w podrasowane auto i uciekaj przed oblawa policji! 
+Gracze trafiaja do tetniacej zyciem metropolii, w ktorej kazda decyzja ma swoje konsekwencje. Zorganizuj napad na lokalny bank, obrabuj kase pancerna w sklepie, a nastepnie wskakuj w podrasowane auto i uciekaj przed oblawa policji!
 
 ### Kluczowe Funkcje Gry:
 * **System Napadow i Skokow:** Interaktywne lokacje (sklepy, bankomaty, sejfy) z dynamicznym odliczaniem czasu ucieczki i czasem odnowienia (cooldown).
@@ -108,8 +114,8 @@ Gdy wprowadzane sa nowe zmiany w Roblox Studio, zapisujemy plik gry (`Ctrl + S`)
 # 1. Pobranie ewentualnych zmian z serwera
 git pull
 
-# 2. Zaznaczenie wszystkich zmodyfikowanych plikow
-git add .
+# 2. Dodaj tylko pliki naleĹĽÄ…ce do danego etapu
+git add -- Ĺ›cieĹĽka/do/zmienionego/pliku
 
 # 3. Zapisanie wersji z opisem zmian
 git commit -m "Opis nowej funkcjonalnosci (np. dodano skrypt napadu)"

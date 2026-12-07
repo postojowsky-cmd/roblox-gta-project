@@ -1,5 +1,19 @@
 # City Heist: Drive & Escape — plan rozwoju
 
+## Droga do wydania — v153
+
+Starsze sterowniki aut są odizolowane. Sprawdzono dwuklientowe przypadki garażu, dwóch banków i konfliktu ofert kolekcjonera. Działa pilotaż rynku dwóch fikcyjnych towarów, ekwipunek i cztery gotowe outfity. Kolejne bramki wydania to zamknięta próba trwałego zapisu, zachowanie policji podczas pełnego wspólnego pościgu, sprzęt i prawa do zasobów. [Dziennik v152–v153](docs/SESSION_2026-12-07_PHASE_II.md)
+
+## Droga do wydania — v151
+
+Wersja deweloperska zawiera menu, kreator R15, pierwsze zlecenie, mapę, HUD, salon, sklep odzieżowy i garderobę. Pętla od wejścia przez zakup i napad do zakończenia kary przeszła próbę na v150. W v151 sprawdzono garderobę i ponownie wszystkie sześć terminali.
+
+Priorytet to audyt starszych kontrolerów pojazdów, test trwałego zapisu w odizolowanym miejscu oraz pełna rozgrywka dwóch graczy. Kolejne wymagania wydania to testy urządzeń, prawa do zasobów i domknięcie pozostałych scenariuszy QA. [Dziennik v149–v151](docs/SESSION_2026-12-07_PHASE_A.md) · [Bramki wydania](docs/RELEASE_CHECKLIST.md)
+
+## Sesja 05 — v148
+
+Sześć aktywnych terminali otwiera garaż w Play. Sprawdzono zakup w salonie oraz pełną pętlę wyjęcia, jazdy, zwrotu, ponownego wyjęcia i blokady duplikacji w G06 i G07. Pozostaje próba fizycznym kontrolerem i na telefonie. [Dziennik sesji 05](docs/SESSION_2026-12-07.md)
+
 ## Priorytety po sesji 04 — v147
 
 1. Rozwinąć partery przy północnym skrzyżowaniu Downtown i uporządkować ciąg krawężników. Sprawdzić drzwi i przejścia pod kątem docelowych interakcji.
@@ -71,3 +85,13 @@
 ## Sklepy i rozmieszczenie miasta — 23.11.2026
 - Sklepy MVP v1 dodane na GitHubie: Shop_1–Shop_4, terminale, menu, przekaska (+20 HP za 75 Money), apteczka (+75 HP za 250 Money). Czeka na test uzytkownika.
 - W przyszlym etapie mapy rozstawic banki, sklepy, komisariaty i inne lokacje w roznych dzielnicach; unikac banku obok banku. Nie przesuwac teraz budynkow bez audytu drog i wejsc.
+
+## Sesja 07.12.2026 - v154
+
+- Przywrocono deweloperski Fly + Noclip.
+- LocalScript przeniesiono do StarterPlayerScripts.
+- Klawisz aktywacji: N.
+- Noclip dziala wylacznie w Roblox Studio.
+- Dzialanie potwierdzone recznie przez uzytkownika.
+- Aktualna mapa: City Heist Drive Escape v154.rbxl.
+- RC1 pozostaje wstrzymany.

@@ -35,6 +35,12 @@ local function attach(player)
 
     player:GetAttributeChangedSignal("WantedLevel"):Connect(suppress)
 
+    player.CharacterRemoving:Connect(function()
+        token += 1
+        protectedUntil = 0
+        pendingWanted = 0
+    end)
+
     player:GetAttributeChangedSignal("WantedCrime"):Connect(function()
         token += 1
         local currentToken = token

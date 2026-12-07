@@ -7,10 +7,9 @@ local Workspace = game:GetService("Workspace")
 local Placement = require(script.Parent:WaitForChild("GroundPlacement"))
 
 local EVENT_NAME = "CityHeistGarageSpawnRequest"
-local MODEL_NAME = "Saab_9_3_Turbo_X_Ready"
-local VEHICLE_NAME = "Saab 9-3 Turbo X"
-local MAX_DISTANCE = 28
-local COOLDOWN = 3
+local catalog = require(script.Parent.VehicleCatalog)
+local Garage = require(script.Parent:WaitForChild("GarageAccess"))
+local COOLDOWN = 0.4
 
 local event = ReplicatedStorage:FindFirstChild(EVENT_NAME)
 if not event then
@@ -27,97 +26,94 @@ if not active then
 end
 
 local cooldowns = {}
-local function getGarages()
-    local city = Workspace:FindFirstChild("CityBlockout")
-    return city and city:FindFirstChild("CityGarages")
-end
-
-local function nearestGarage(position)
-    local garages = getGarages()
-    if not garages then return nil end
-    local best, distance = nil, math.huge
-    for _, garage in ipairs(garages:GetChildren()) do
-        local terminal = garage:FindFirstChild("GarageTerminal", true)
-        local anchor = terminal and (terminal:IsA("BasePart") and terminal or terminal:FindFirstChildWhichIsA("BasePart", true))
-        if anchor then
-            local d = (anchor.Position - position).Magnitude
-            if d < distance then best, distance = garage, d end
-        end
-    end
-    if distance > MAX_DISTANCE then return nil end
-    return best
-end
-
-local function freeSlot(garage)
-    local fallback
-    for _, slot in ipairs(garage:GetDescendants()) do
-        if slot:IsA("BasePart") and slot.Name:match("^VehicleSpawn_%d+$") then
-            local occupied = false
-            for _, vehicle in ipairs(active:GetChildren()) do
-                if vehicle:IsA("Model") and vehicle.PrimaryPart then
-                    local p = vehicle.PrimaryPart.Position
-                    if (Vector3.new(p.X, 0, p.Z) - Vector3.new(slot.Position.X, 0, slot.Position.Z)).Magnitude < 11 then
-                        occupied = true
-                        break
-                    end
-                end
+local function availability(garage)
+    local chosen
+    local free, total = 0, 0
+    local overlap = OverlapParams.new()
+    overlap.RespectCanCollide = true
+    overlap.FilterDescendantsInstances = {garage}
+    local deployed = active:GetChildren()
+    for _, slot in ipairs(Garage.slots(garage)) do
+        total += 1
+        local blocked = false
+        for _, vehicle in ipairs(deployed) do
+            local offset = slot.CFrame:PointToObjectSpace(vehicle:GetPivot().Position)
+            if math.abs(offset.X) < 5 and math.abs(offset.Z) < 8 and math.abs(offset.Y) < 8 then
+                blocked = true
+                break
             end
-            if not occupied then
-                if slot:GetAttribute("PreferredGarageSpawn") == true then
-                    return slot
-                end
-                fallback = fallback or slot
+        end
+        if not blocked then
+            local volume = slot.CFrame + Vector3.new(0, 3.5, 0)
+            blocked = #Workspace:GetPartBoundsInBox(volume, Vector3.new(8, 5, 14), overlap) > 0
+        end
+        if not blocked then
+            free += 1
+            if not chosen or slot:GetAttribute("PreferredGarageSpawn") == true then
+                chosen = slot
             end
         end
     end
-    return fallback
+    return chosen, free, total
 end
 
-local function respond(player, ok, message)
-    event:FireClient(player, ok, message)
-end
-
-event.OnServerEvent:Connect(function(player, vehicleName)
-    if typeof(vehicleName) ~= "string" or vehicleName ~= VEHICLE_NAME then
-        respond(player, false, "Ten pojazd nie jest jeszcze obslugiwany")
-        return
-    end
+event.OnServerEvent:Connect(function(player, vehicleName, garageId)
     local now = os.clock()
     if cooldowns[player] and now - cooldowns[player] < COOLDOWN then return end
     cooldowns[player] = now
 
-    local character = player.Character
-    local root = character and character:FindFirstChild("HumanoidRootPart")
-    if not root then respond(player, false, "Brak postaci"); return end
-    local owned = player:FindFirstChild("OwnedVehicles")
-    if not owned or not owned:FindFirstChild(vehicleName) then
-        respond(player, false, "Nie posiadasz tego samochodu")
-        return
-    end
-    local garage = nearestGarage(root.Position)
+    local garage = Garage.nearPlayer(player, garageId)
     if not garage then
-        respond(player, false, "Podejdz do terminala garazu")
+        event:FireClient(player, false, "Podejdź do terminala garażu.", garageId)
         return
     end
-    local slot = freeSlot(garage)
+    local slot, free, total = availability(garage)
+    local function respond(ok, message)
+        local car = active:FindFirstChild("Vehicle_" .. player.UserId)
+        event:FireClient(player, ok, message, garageId, free, total, car and car:GetAttribute("VehicleName"))
+    end
+    if vehicleName == nil then
+        respond(true)
+        return
+    end
+    local owned = player:FindFirstChild("OwnedVehicles")
+    local entry = typeof(vehicleName) == "string" and owned and owned:FindFirstChild(vehicleName)
+    if not entry or not entry:IsA("StringValue") then
+        respond(false, "Nie posiadasz tego samochodu.")
+        return
+    end
+    local config = catalog[vehicleName]
+    if not config then
+        respond(false, "Ten model nie jest jeszcze dostępny do jazdy.")
+        return
+    end
+    if active:FindFirstChild("Vehicle_" .. player.UserId) then
+        respond(false, "Masz już samochód poza garażem. Najpierw go schowaj.")
+        return
+    end
     if not slot then
-        respond(player, false, "Brak wolnych miejsc")
+        respond(false, "Wszystkie miejsca parkingowe są zajęte.")
         return
     end
     local sourceFolder = ServerStorage:FindFirstChild("CityHeistVehicles")
-    local source = sourceFolder and sourceFolder:FindFirstChild(MODEL_NAME)
+    local source = sourceFolder and sourceFolder:FindFirstChild(config.Template)
     if not source or not source:IsA("Model") then
-        respond(player, false, "Brak modelu Saab Ready na serwerze")
+        respond(false, "Model samochodu jest niedostępny.")
         return
     end
-
-    local previous = active:FindFirstChild("Vehicle_" .. player.UserId)
-    if previous then previous:Destroy() end
 
     local car = source:Clone()
     car.Name = "Vehicle_" .. player.UserId
     car:SetAttribute("OwnerUserId", player.UserId)
-    car.Parent = active
+    car:SetAttribute("VehicleName", vehicleName)
+    local chassis = car:FindFirstChild("Chassis")
+    local drive = chassis and chassis:FindFirstChild("DriveVelocity")
+    if drive and drive:IsA("LinearVelocity") then
+        -- Gravity must bring the car back down after crossing a raised road edge.
+        local force = drive.MaxForce
+        drive.MaxAxesForce = Vector3.new(force, 0, force)
+        drive.ForceLimitMode = Enum.ForceLimitMode.PerAxis
+    end
     local ok, err = pcall(function()
         local pivot = car:GetPivot()
         local forward = slot.CFrame.LookVector
@@ -128,21 +124,56 @@ event.OnServerEvent:Connect(function(player, vehicleName)
         -- Slot ma srodek ~0.65 nad podlozem; umieszczamy podstawe
         -- PhysicsSupport nieco nad gorna powierzchnia slotu.
         local top = slot.Position.Y + slot.Size.Y / 2
-        Placement.place(car, Vector3.new(slot.Position.X, top, slot.Position.Z), 0.3)
+        Placement.place(car, Vector3.new(slot.Position.X, top, slot.Position.Z), config.GroundClearance)
     end)
     if not ok then
         car:Destroy()
         warn("[CityGarageSpawn] " .. tostring(err))
-        respond(player, false, "Nie udalo sie ustawic pojazdu")
+        respond(false, "Nie udało się ustawić pojazdu.")
         return
     end
-    respond(player, true, "Saab wyciagniety z garazu")
+    local seat = car:FindFirstChild("DriverSeat")
+    if seat and seat:IsA("VehicleSeat") then
+        local enter = Instance.new("ProximityPrompt")
+        enter.Name = "EnterGarageVehicle"
+        enter.ActionText = "Wsiądź"
+        enter.ObjectText = vehicleName
+        enter.MaxActivationDistance = 9
+        enter.RequiresLineOfSight = false
+        enter.KeyboardKeyCode = Enum.KeyCode.F
+        enter.GamepadKeyCode = Enum.KeyCode.ButtonY
+        enter.Parent = seat
+        enter.Triggered:Connect(function(driver)
+            local character = driver.Character
+            local root = character and character:FindFirstChild("HumanoidRootPart")
+            local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+            if driver == player and root and humanoid and humanoid.Health > 0
+                and not humanoid.SeatPart and not seat.Occupant
+                and (root.Position - seat.Position).Magnitude <= enter.MaxActivationDistance + 2 then
+                seat:Sit(humanoid)
+            end
+        end)
+        seat:GetPropertyChangedSignal("Occupant"):Connect(function()
+            enter.Enabled = seat.Occupant == nil
+        end)
+    end
+    car.Parent = active
+    _, free, total = availability(garage)
+    respond(true, "Samochód czeka na parkingu.")
     print("[CityGarageSpawn]", player.Name, garage.Name, slot.Name)
 end)
 
-Players.PlayerRemoving:Connect(function(player)
-    cooldowns[player] = nil
+local function clearVehicle(player)
     local car = active:FindFirstChild("Vehicle_" .. player.UserId)
     if car then car:Destroy() end
+end
+local function watchRespawn(player)
+    player.CharacterRemoving:Connect(function() clearVehicle(player) end)
+end
+Players.PlayerAdded:Connect(watchRespawn)
+for _, player in Players:GetPlayers() do watchRespawn(player) end
+Players.PlayerRemoving:Connect(function(player)
+    cooldowns[player] = nil
+    clearVehicle(player)
 end)
 print("[CityGarageSpawn] Kontroler Saaba gotowy")

@@ -1,4 +1,3 @@
--- Independent garage return controller. Does not change the working spawn controller.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -11,51 +10,54 @@ if not remote then
 end
 local active = Workspace:WaitForChild("CityHeistGarageSpawned")
 local lastRequest = {}
-local MAX_DISTANCE = 28
+local Garage = require(script.Parent:WaitForChild("GarageAccess"))
 
-local function closeToGarage(position)
-    local city = Workspace:FindFirstChild("CityBlockout")
-    local garages = city and city:FindFirstChild("CityGarages")
-    if not garages then return false end
-    for _, garage in ipairs(garages:GetChildren()) do
-        local terminal = garage:FindFirstChild("GarageTerminal", true)
-        local part = terminal and (terminal:IsA("BasePart") and terminal or terminal:FindFirstChildWhichIsA("BasePart", true))
-        if part and (part.Position - position).Magnitude <= MAX_DISTANCE then
-            return true
-        end
-    end
-    return false
-end
-
-remote.OnServerEvent:Connect(function(player)
+remote.OnServerEvent:Connect(function(player, garageId)
     local now = os.clock()
-    if lastRequest[player] and now - lastRequest[player] < 2 then return end
+    if lastRequest[player] and now - lastRequest[player] < 0.4 then return end
     lastRequest[player] = now
-    local character = player.Character
-    local root = character and character:FindFirstChild("HumanoidRootPart")
-    if not root or not closeToGarage(root.Position) then
-        remote:FireClient(player, false, "Podejdz do terminala garazu")
+    local function respond(ok, message)
+        remote:FireClient(player, ok, message, garageId)
+    end
+    local garage = Garage.nearPlayer(player, garageId)
+    if not garage then
+        respond(false, "Podejdź do terminala garażu.")
         return
     end
     local car = active:FindFirstChild("Vehicle_" .. player.UserId)
     if not car or not car:IsA("Model") or car:GetAttribute("OwnerUserId") ~= player.UserId then
-        remote:FireClient(player, false, "Nie masz aktywnego samochodu")
+        respond(false, "Nie masz aktywnego samochodu.")
         return
     end
-    -- Do not delete a car while anyone is seated inside.
+    local owned = player:FindFirstChild("OwnedVehicles")
+    local vehicleName = car:GetAttribute("VehicleName")
+    local entry = typeof(vehicleName) == "string" and owned and owned:FindFirstChild(vehicleName)
+    if not entry or not entry:IsA("StringValue") then
+        respond(false, "Nie posiadasz tego samochodu.")
+        return
+    end
+    local position = car:GetPivot().Position
+    local parked = false
+    for _, slot in ipairs(Garage.slots(garage)) do
+        if (slot.Position - position).Magnitude <= 24 then
+            parked = true
+            break
+        end
+    end
+    if not parked then
+        respond(false, "Zaparkuj samochód na placu tego garażu.")
+        return
+    end
     for _, inst in ipairs(car:GetDescendants()) do
-        if inst:IsA("Seat") or inst:IsA("VehicleSeat") then
-            if inst.Occupant then
-                remote:FireClient(player, false, "Najpierw wszyscy musza wysiasc")
-                return
-            end
+        if (inst:IsA("Seat") or inst:IsA("VehicleSeat")) and inst.Occupant then
+            respond(false, "Najpierw wszyscy muszą wysiąść.")
+            return
         end
     end
     car:Destroy()
-    remote:FireClient(player, true, "Samochod schowany do garazu")
-    print("[CityGarageStore]", player.Name)
+    respond(true, "Samochód schowany do garażu.")
+    print("[CityGarageStore]", player.Name, garage.Name)
 end)
 Players.PlayerRemoving:Connect(function(player)
     lastRequest[player] = nil
 end)
-print("[CityGarageStore] Oddzielny kontroler gotowy")
