@@ -18,5 +18,5 @@ Rozwijaj istniejÄ…cÄ…, autorskÄ… grÄ™ Roblox z otwartym miastem, poj
 - Aktywne garaĹĽe v147 to G01, G03, G04, G06, G07 i G08 pod `Workspace.CityBlockout.CityGarages`. G02 i G05 sÄ… w `ServerStorage.CityHeistGarageRecovery145`. Przed wdroĹĽeniem sprawdzaj wysokoĹ›Ä‡ gruntu promieniem znad terenu, obrys placu, poĹ‚oĹĽenie terminala oraz przejazd od preferowanego slotu do jezdni.
 - Do porĂłwnaĹ„ wydajnoĹ›ci uĹĽywaj [staĹ‚ych punktĂłw benchmarku](docs/BENCHMARK_CITY_HEIST.md).
 - Dokumentuj zmiany, wyniki testĂłw i decyzje w `docs/SESSION_RRRR-MM-DD.md`. [Audyt v143 i priorytety](docs/SESSION_2026-12-03.md)
-- Przed nastÄ™pnÄ… rundÄ… zmian wykonaj kopiÄ™ zapisanej v153. Zachowaj `ServerStorage.LegacyVehicleArchive152` jako archiwum. KolejnoĹ›Ä‡ prac jest w [punkcie wznowienia](docs/SESSION_2026-12-07_PHASE_II.md#nastÄ™pny-etap).
+- Przed każdą aktualizacją wykonaj kopię zapisanej wersji bazowej i zweryfikuj zgodność SHA-256. Kopię przechowuj poza repozytorium. Zachowaj `ServerStorage.LegacyVehicleArchive152` jako archiwum. KolejnoĹ›Ä‡ prac jest w [punkcie wznowienia](docs/SESSION_2026-12-07_PHASE_II.md#nastÄ™pny-etap).
 - CityHeistAgent v2.0 pozostaje w miejscu do zakoĹ„czenia testĂłw zastÄ…pienia go przez MCP.

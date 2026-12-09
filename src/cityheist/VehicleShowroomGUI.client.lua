@@ -92,7 +92,14 @@ local moneyLabel = text(
 local statusLabel = text(
     "Status",
     "Wybierz opcje ponizej",
-    230, 30, 14,
+    268, 29, 14,
+    Color3.fromRGB(180, 195, 210)
+)
+
+local specifications = text(
+    "Specifications",
+    "",
+    215, 52, 13,
     Color3.fromRGB(180, 195, 210)
 )
 
@@ -132,6 +139,7 @@ local close = button(
 local selectedPrompt = nil
 local selectedName = nil
 local selectedPrice = 0
+local selectedAvailable = false
 
 local function getMoney()
     local stats = player:FindFirstChild("leaderstats")
@@ -143,6 +151,15 @@ local function refreshBalance()
     moneyLabel.Text = "TWOJE MONEY: $" .. getMoney()
 end
 
+local function refreshOwnership()
+    local ownedVehicles = player:FindFirstChild("OwnedVehicles")
+    local owned = selectedName and ownedVehicles and ownedVehicles:FindFirstChild(selectedName)
+    if owned then
+        statusLabel.Text = "Masz ten samochód w garażu"
+    end
+    buy.Visible = selectedAvailable and not owned
+end
+
 local function openShop(model)
     local name = model:GetAttribute("VehicleName")
     local price = model:GetAttribute("VehiclePrice")
@@ -151,16 +168,19 @@ local function openShop(model)
     if typeof(price) ~= "number" then return end
 
     local available = model:GetAttribute("CityHeistReadyForSale") == true
-    selectedName = available and name or nil
-    buy.Visible = available
+    selectedName = name
+    selectedAvailable = available
     selectedPrice = price
 
     vehicleName.Text = string.upper(name)
-    priceLabel.Text = available and ("CENA: $" .. price) or "WKRÓTCE"
+    priceLabel.Text = "CENA: $" .. price
     refreshBalance()
 
-    statusLabel.Text = available and "Samochód dostępny w salonie" or "Model wystawowy"
+    local design = model:GetAttribute("CityHeistVehicleDesign")
+    specifications.Text = typeof(design) == "string" and design or "Dane osiągów w przygotowaniu"
+    statusLabel.Text = available and "Samochód dostępny w salonie" or "Wkrótce"
     statusLabel.TextColor3 = Color3.fromRGB(180, 195, 210)
+    refreshOwnership()
 
     overlay.Visible = true
     panel.Size = UDim2.new(0.9, 0, 0, 340)
@@ -179,7 +199,7 @@ close.Activated:Connect(function()
 end)
 
 buy.Activated:Connect(function()
-    if not selectedName then return end
+    if not selectedName or not buy.Visible then return end
 
     if getMoney() < selectedPrice then
         statusLabel.Text = "BRAK WYSTARCZAJACYCH MONEY!"
@@ -228,6 +248,14 @@ game:GetService("ReplicatedStorage")
         statusLabel.TextColor3 = success
             and Color3.fromRGB(0, 255, 170)
             or Color3.fromRGB(255, 100, 100)
+        if success then
+            task.defer(refreshOwnership)
+        end
 
         print("[ZAKUP ODPOWIEDZ]", success, message)
     end)
+
+task.spawn(function()
+    local ownedVehicles = player:WaitForChild("OwnedVehicles")
+    ownedVehicles.ChildAdded:Connect(refreshOwnership)
+end)

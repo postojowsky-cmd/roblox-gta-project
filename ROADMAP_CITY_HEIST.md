@@ -95,3 +95,22 @@ Sześć aktywnych terminali otwiera garaż w Play. Sprawdzono zakup w salonie or
 - Dzialanie potwierdzone recznie przez uzytkownika.
 - Aktualna mapa: City Heist Drive Escape v154.rbxl.
 - RC1 pozostaje wstrzymany.
+
+## Plan v155 i kolejnych etapów
+
+- Dodać pierwsze auto po testach zakupu, prowadzenia i pełnej pętli garażu. Drugie auto przeprowadzić przez te same testy. Sprawdzić prawa do modeli, materiałów i tekstur przed udostępnieniem gry. [Punkt wznowienia v155](docs/SESSION_2026-12-09.md)
+- Zaplanować fikcyjny system pistoletów inspirowany GTA V z własnymi lub licencjonowanymi zasobami oraz handlarzami bronią NPC.
+- Zaplanować tryb strzelania FPS z odrzutem, hitmarkerem, killmarkerem i killfeedem oraz PvP z serwerową walidacją trafień.
+- Rozbudować miasto o góry i drogi między regionami oraz o autorski region pustynny inspirowany Sandy Shores.
+- Zaplanować organizacje graczy oraz przejmowanie, obronę i kontrolowanie stref.
+
+### Etapy po v155
+
+- **Pojazdy.** Rozszerzyć katalog i klasy pojazdów, garaże oraz salony. Zaplanować warsztaty, tuning mechaniczny i wizualny, stacje paliw, uszkodzenia, wyścigi uliczne i kradzież aut jako mechanikę rozgrywki.
+- **NPC i ruch.** Dodać zróżnicowanych przechodniów z zajęciami i reakcjami na zdarzenia. Wprowadzić pojazdy AI respektujące sygnalizację. Rozwinąć policję, legalne i nielegalne aktywności oraz czarny rynek fikcyjnych towarów.
+- **Postacie i ubrania.** Rozwinąć kreator oraz sklep, zapisywanie własnych zestawów, minimum 12 stylizacji i docelowo 60–100 zweryfikowanych elementów, w tym fryzury, akcesoria, buty, spodnie i kurtki.
+- **Fikcyjne PvP.** Zaplanować warianty pistoletów klasyczny, vintage, bojowy i ciężki z własnymi lub licencjonowanymi zasobami. Przewidzieć handlarzy NPC, przedmioty do znalezienia, zakup amunicji, ekwipunek, animacje dobywania, odkładania, celowania i przeładowania, statystyki, dźwięk i efekty zgodne z Roblox, zdrowie, kamizelki i zabezpieczenia rozgrywki.
+- **Góry.** Poprowadzić główną drogę z miasta przez serpentyny i przełęcze, z opcjonalnymi tunelami. Dodać drogi boczne i terenowe, lasy, skały, punkty widokowe, budynki i stacje paliw. Uwzględnić ciągłość jazdy, StreamingEnabled, pamięć i wydajność odległych regionów.
+- **Pustynia.** Zaprojektować własne miasteczko z przyczepami, domami, warsztatami, magazynami, pustostanami i lotniskiem. Zaplanować asfalt, szuter, off-road, kryjówki, handlarzy, sklepy, garaże, aktywności i obszary PvP.
+- **Organizacje.** Zaplanować zakładanie grup, nazwę i kolor, zaproszenia, liderów, role, uprawnienia, kryjówki i wspólny magazyn. Dodać strefy na mapie, przejmowanie, obronę, ranking i nagrody, z cooldownami, zabezpieczeniem przed farmieniem i kontami alternatywnymi oraz ochroną nowych graczy i bezpiecznymi strefami. Pustynia ma być głównym obszarem rywalizacji, a miasto centrum ekonomii.
+- **Finalizacja.** Zweryfikować trwały DataStore prywatnie, multiplayer, bezpieczeństwo, FPS, pamięć, telefon i kontroler. Sprawdzić prawa do zasobów i zgodność z zasadami Roblox, przeprowadzić zamknięte testy i przygotować RC1.
